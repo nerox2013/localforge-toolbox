@@ -1,0 +1,27 @@
+[package]
+name = "localforge-app"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "localforge"
+path = "src/main.rs"
+
+[dependencies]
+localforge-core = { path = "../core" }
+localforge-tools = { path = "../tools" }
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+eframe.workspace = true
+egui.workspace = true
+rfd.workspace = true
+arboard.workspace = true
+notify-rust.workspace = true
+open.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_System_Console"] }
+
+[build-dependencies]
+winresource = "0.1"
