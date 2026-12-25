@@ -37,11 +37,19 @@ fn main() -> Result<()> {
     let cfg = AppConfig::load_or_default(&paths.config_path, paths.exports_dir.clone())?;
     let db = Database::open(&paths.db_path)?;
 
+    let icon_rgba = include_bytes!("../../../assets/icon_64.rgba").to_vec();
+    let app_icon = egui::IconData {
+        rgba: icon_rgba,
+        width: 64,
+        height: 64,
+    };
+
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("LocalForge Toolbox")
             .with_inner_size([1240.0, 800.0])
-            .with_min_inner_size([920.0, 620.0]),
+            .with_min_inner_size([920.0, 620.0])
+            .with_icon(std::sync::Arc::new(app_icon)),
         ..Default::default()
     };
 
@@ -53,7 +61,7 @@ fn main() -> Result<()> {
             Ok(Box::new(ui::LocalForgeApp::new(paths, cfg, db)))
         }),
     )
-    .map_err(|e| anyhow::anyhow!("Erreur d'exécution GUI eframe: {e}"))?;
+    .map_err(|e| anyhow::anyhow!("eframe GUI runtime error: {e}"))?;
 
     Ok(())
 }

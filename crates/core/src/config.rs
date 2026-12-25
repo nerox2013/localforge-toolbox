@@ -25,19 +25,19 @@ impl AppConfig {
         Self {
             theme: ThemeMode::Dark,
             default_export_dir: export_dir,
-            language: "fr".to_string(),
+            language: "en".to_string(),
             notifications_enabled: true,
             planner_buffer_percent: 20,
         }
     }
 
-    /// Charge `config.json`, ou crée la configuration par défaut si absente.
+    /// Loads `config.json`, or creates defaults if missing.
     pub fn load_or_default(config_path: &Path, default_export_dir: PathBuf) -> Result<Self> {
         if config_path.exists() {
             let content = fs::read_to_string(config_path)
-                .with_context(|| format!("Lecture de la config impossible: {:?}", config_path))?;
+                .with_context(|| format!("Failed to read config: {:?}", config_path))?;
             let cfg: AppConfig = serde_json::from_str(&content)
-                .with_context(|| format!("JSON invalide dans {:?}", config_path))?;
+                .with_context(|| format!("Invalid JSON in {:?}", config_path))?;
             Ok(cfg)
         } else {
             let cfg = Self::default_with_export_dir(default_export_dir);
@@ -52,7 +52,7 @@ impl AppConfig {
         }
         let json = serde_json::to_string_pretty(self)?;
         fs::write(config_path, json)
-            .with_context(|| format!("Écriture de la config impossible: {:?}", config_path))?;
+            .with_context(|| format!("Failed to write config: {:?}", config_path))?;
         Ok(())
     }
 }
@@ -70,7 +70,7 @@ mod tests {
 
         let mut cfg = AppConfig::load_or_default(&cfg_path, export_dir.clone()).expect("load");
         assert_eq!(cfg.theme, ThemeMode::Dark);
-        assert_eq!(cfg.language, "fr");
+        assert_eq!(cfg.language, "en");
         assert!(cfg.notifications_enabled);
 
         cfg.theme = ThemeMode::Light;

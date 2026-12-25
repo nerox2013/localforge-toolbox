@@ -13,15 +13,15 @@ pub enum AppMode {
 }
 
 impl AppMode {
-    pub fn label_fr(&self) -> &'static str {
+    pub fn label(&self) -> &'static str {
         match self {
             AppMode::Portable => "PORTABLE",
-            AppMode::Installed => "INSTALLÉ",
+            AppMode::Installed => "INSTALLED",
         }
     }
 }
 
-/// Chemins résolus pour la base de données, la configuration, les exports et les logs.
+/// Resolved paths for database, config, exports, and logs.
 #[derive(Debug, Clone)]
 pub struct AppPaths {
     pub mode: AppMode,
@@ -33,13 +33,13 @@ pub struct AppPaths {
 }
 
 impl AppPaths {
-    /// Détecte automatiquement le mode Portable vs Installé depuis l'exécutable courant.
+    /// Automatically detects Portable vs Installed mode from the running executable.
     pub fn detect() -> Result<Self> {
         let exe_path =
-            std::env::current_exe().context("Impossible de déterminer le chemin de l'exécutable")?;
+            std::env::current_exe().context("Unable to determine executable path")?;
         let exe_dir = exe_path
             .parent()
-            .context("Impossible de déterminer le dossier parent de l'exécutable")?;
+            .context("Unable to determine executable parent directory")?;
 
         let installed_base = directories::BaseDirs::new()
             .map(|d| d.config_dir().join("LocalForge"))
@@ -48,8 +48,7 @@ impl AppPaths {
         Self::resolve_from_dirs(exe_dir, &installed_base)
     }
 
-    /// Résout les chemins à partir d'un dossier d'exécutable et d'un dossier installé de repli.
-    /// Méthode pure facilitant les tests unitaires sans toucher au système réel.
+    /// Resolves paths from an executable directory and fallback installed directory.
     pub fn resolve_from_dirs(exe_dir: &Path, installed_dir: &Path) -> Result<Self> {
         let is_portable =
             exe_dir.join("portable.flag").exists() || exe_dir.join(".portable").exists();
@@ -66,11 +65,11 @@ impl AppPaths {
         let config_path = data_dir.join("config.json");
 
         fs::create_dir_all(&data_dir)
-            .with_context(|| format!("Création du dossier de données impossible: {:?}", data_dir))?;
+            .with_context(|| format!("Failed to create data directory: {:?}", data_dir))?;
         fs::create_dir_all(&exports_dir)
-            .with_context(|| format!("Création du dossier exports impossible: {:?}", exports_dir))?;
+            .with_context(|| format!("Failed to create exports directory: {:?}", exports_dir))?;
         fs::create_dir_all(&logs_dir)
-            .with_context(|| format!("Création du dossier logs impossible: {:?}", logs_dir))?;
+            .with_context(|| format!("Failed to create logs directory: {:?}", logs_dir))?;
 
         Ok(Self {
             mode,

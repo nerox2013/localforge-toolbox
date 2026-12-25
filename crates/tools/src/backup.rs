@@ -109,7 +109,7 @@ pub fn import_json_backup(db: &mut Database, src: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Génère un jeu réaliste de données de démonstration en français pour les 10 outils.
+/// Seeds realistic sample data in English across all 10 tools.
 pub fn seed_demo_data(db: &mut Database) -> Result<()> {
     let today = Local::now().date_naive();
     let in_3_days = (today + Duration::days(3)).format("%Y-%m-%d").to_string();
@@ -120,14 +120,14 @@ pub fn seed_demo_data(db: &mut Database) -> Result<()> {
     trials::create_trial(
         db,
         &trials::NewTrial {
-            name: "Essai Adobe Creative Cloud".into(),
-            price: 67.19,
+            name: "Adobe Creative Cloud Trial".into(),
+            price: 59.99,
             currency: "EUR".into(),
             billing_cycle: "trial".into(),
             renewal_date: in_3_days.clone(),
             cancel_url: "https://account.adobe.com/plans".into(),
             status: "active".into(),
-            notes: "Résilier avant facturation automatique".into(),
+            notes: "Cancel before auto-renewal".into(),
         },
     )?;
     trials::create_trial(
@@ -140,55 +140,55 @@ pub fn seed_demo_data(db: &mut Database) -> Result<()> {
             renewal_date: in_18_days.clone(),
             cancel_url: "https://account.proton.me".into(),
             status: "active".into(),
-            notes: "Abonnement annuel principal".into(),
+            notes: "Primary yearly email subscription".into(),
         },
     )?;
 
-    // 2. Recettes
+    // 2. Recipes
     recipes::save_recipe(
         db,
         &recipes::Recipe {
             id: 0,
-            title: "Pâtes Carbonara Traditionnelles".into(),
-            source_url: "https://exemple.fr/carbonara".into(),
+            title: "Classic Spaghetti Carbonara".into(),
+            source_url: "https://example.com/carbonara".into(),
             prep_time: "10 min".into(),
             cook_time: "12 min".into(),
-            servings: "2 personnes".into(),
+            servings: "2 servings".into(),
             ingredients: vec![
                 "200g spaghetti".into(),
                 "100g guanciale".into(),
-                "2 jaunes d'oeufs + 1 oeuf entier".into(),
-                "50g pecorino romano râpé".into(),
-                "Poivre noir fraîchement moulu".into(),
+                "2 egg yolks + 1 whole egg".into(),
+                "50g grated pecorino romano".into(),
+                "Freshly cracked black pepper".into(),
             ],
             steps: vec![
-                "Cuire les pâtes al dente dans une eau salée.".into(),
-                "Faire dorer le guanciale à feu moyen sans matière grasse.".into(),
-                "Mélanger oeufs, pecorino et poivre hors du feu.".into(),
-                "Émulsionner les pâtes avec un peu d'eau de cuisson et la sauce hors du feu.".into(),
+                "Boil pasta al dente in salted water.".into(),
+                "Crisp guanciale over medium heat without extra oil.".into(),
+                "Whisk eggs, pecorino, and pepper off the heat.".into(),
+                "Toss pasta with a splash of pasta water and the egg mixture off the heat.".into(),
             ],
         },
     )?;
 
-    // 3. Relevés bancaires
-    let sample_csv = "Date;Libellé;Débit;Crédit\n2026-12-01;CB SNCF VOYAGEURS PARIS;54,00;\n2026-12-03;CARREFOUR CITY;38,45;\n2026-12-05;EDF PRELEVEMENT;89,20;\n2026-12-10;VIREMENT SALAIRE ENTREPRISE;;2950,00\n";
-    let _ = bank::import_csv_bytes(db, sample_csv.as_bytes(), "demo_banque.csv");
+    // 3. Bank Statements
+    let sample_csv = "Date;Label;Debit;Credit\n2026-12-01;UBER TRIP DOWNTOWN;24,50;\n2026-12-03;CARREFOUR MARKET;38,45;\n2026-12-05;ELECTRIC UTILITY BILL;89,20;\n2026-12-10;PAYROLL DEPOSIT ACME;;2950,00\n";
+    let _ = bank::import_csv_bytes(db, sample_csv.as_bytes(), "demo_bank.csv");
 
     // 4. AI Chat Vault
     vault::create_chat(
         db,
-        "Optimisation binaire Rust Release",
+        "Rust Release Binary Size Optimization",
         "Claude 3.7",
         "rust,cargo,performance",
         &today_str,
-        "### Question\nComment réduire la taille d'un binaire Rust ?\n\n### Réponse\nActiver `lto = true`, `codegen-units = 1`, `strip = true` et `opt-level = \"s\"` dans `[profile.release]`.",
+        "### Question\nHow can I shrink a Rust release binary?\n\n### Answer\nEnable `lto = true`, `codegen-units = 1`, `strip = true`, and `opt-level = \"s\"` in `[profile.release]`.",
     )?;
 
     // 5. Price Watcher
     let pid = prices::create_price_item(
         db,
-        "Clavier Mécanique Keychron K2",
-        "https://exemple.fr/keychron-k2",
+        "Keychron K2 Mechanical Keyboard",
+        "https://example.com/keychron-k2",
         ".price",
         95.0,
         "EUR",
@@ -196,42 +196,42 @@ pub fn seed_demo_data(db: &mut Database) -> Result<()> {
     prices::record_price(db, pid, 109.90)?;
     prices::record_price(db, pid, 89.90)?;
 
-    // 6. Planificateur
-    let t1 = planner::create_task(db, "Trier factures & relevés bancaires", 25, &today_str, None, 1)?;
-    planner::create_task(db, "Préparer dossier impôts", 40, &today_str, Some(t1), 1)?;
-    planner::create_task(db, "Appel garage révision annuelle", 15, &today_str, None, 2)?;
+    // 6. Planner
+    let t1 = planner::create_task(db, "Sort invoices & bank statements", 25, &today_str, None, 1)?;
+    planner::create_task(db, "Prepare tax filing folder", 40, &today_str, Some(t1), 1)?;
+    planner::create_task(db, "Call mechanic for annual service", 15, &today_str, None, 2)?;
 
-    // 7. Entretien
+    // 7. Maintenance
     let aid = maintenance::create_asset(
         db,
-        "Voiture — Renault Clio V",
-        "Voiture",
+        "Car — Daily Commuter Sedan",
+        "Car",
         "2023-05-15",
         "2028-05-15",
         Some(32_400),
-        "Pneus 4 saisons montés en oct.",
+        "All-season tires installed in Oct.",
     )?;
     let last_year = (today - Duration::days(355)).format("%Y-%m-%d").to_string();
-    maintenance::add_log(db, aid, &last_year, 210.0, "Révision annuelle & vidange", Some(12), Some(15_000), Some(18_000))?;
+    maintenance::add_log(db, aid, &last_year, 210.0, "Annual inspection & oil change", Some(12), Some(15_000), Some(18_000))?;
 
-    // 8. Candidatures
-    jobs::create_application(db, "Mistral Tech", "Ingénieur Rust", "https://exemple.fr/job1", "CV_Rust_2026_v3.pdf", &today_str, "Entretien", "Échange technique prévu")?;
-    jobs::create_application(db, "DataForge", "Backend Developer", "https://exemple.fr/job2", "CV_Rust_2026_v3.pdf", &today_str, "Envoyé", "")?;
-    jobs::create_application(db, "WebCorp", "Dev Fullstack", "", "CV_Generaliste_v1.pdf", &today_str, "Refus", "")?;
+    // 8. Job Applications
+    jobs::create_application(db, "Mistral Tech", "Rust Engineer", "https://example.com/job1", "CV_Rust_2026_v3.pdf", &today_str, "Interview", "Technical screen scheduled")?;
+    jobs::create_application(db, "DataForge", "Backend Developer", "https://example.com/job2", "CV_Rust_2026_v3.pdf", &today_str, "Applied", "")?;
+    jobs::create_application(db, "WebCorp", "Fullstack Developer", "", "CV_General_v1.pdf", &today_str, "Rejected", "")?;
 
-    // 9. Mini-CRM
+    // 9. Personal Mini-CRM
     let cid = crm::create_contact(
         db,
         "Lucas Martin",
-        "Ancien collègue — passionné vélo",
+        "Former colleague — cycling enthusiast",
         &today_str,
         &in_18_days,
-        "Déjà parlé du projet LocalForge et de la rando dans les Vosges.",
+        "Already talked about LocalForge and the mountain hike.",
     )?;
-    crm::add_debt(db, cid, "owed_to_me", "Livre « The Rust Programming Language »")?;
+    crm::add_debt(db, cid, "owed_to_me", "Book: The Rust Programming Language")?;
 
     // 10. Snippets
-    text_utils::save_snippet(db, "Commande backup rapide", "localforge backup --output sauvegarde.db")?;
+    text_utils::save_snippet(db, "Quick backup command", "localforge backup --output backup.db")?;
 
     Ok(())
 }

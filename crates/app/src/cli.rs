@@ -11,7 +11,7 @@ use std::path::PathBuf;
 #[command(
     name = "localforge",
     version,
-    about = "LocalForge Toolbox — 10 outils du quotidien 100 % locaux (GUI + CLI)"
+    about = "LocalForge Toolbox — 100% local everyday tools (GUI + CLI)"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -20,75 +20,75 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    /// Affiche le mode actif (PORTABLE / INSTALLÉ) et les chemins locaux
+    /// Displays active mode (PORTABLE / INSTALLED) and local paths
     Info,
-    /// Gère les données de démonstration
+    /// Manage demo data
     Demo {
-        /// Remplit la base avec des données d'exemple réalistes en français
+        /// Seed database with realistic sample data
         #[arg(long)]
         seed: bool,
-        /// Vide toutes les tables de la base de données
+        /// Clear all tables from the database
         #[arg(long)]
         reset: bool,
     },
-    /// Sauvegarde la base SQLite (.db) ou exporte en JSON (--json)
+    /// Back up the SQLite database (.db) or export as JSON (--json)
     Backup {
         #[arg(short, long)]
         output: PathBuf,
         #[arg(long)]
         json: bool,
     },
-    /// Restaure une sauvegarde JSON complète
+    /// Restore a full JSON backup
     Restore {
         #[arg(short, long)]
         input: PathBuf,
     },
-    /// Outil 1 : Trial Guard (abonnements & essais gratuits)
+    /// Tool 1: Trial Guard (subscriptions & free trials)
     Trials {
         #[command(subcommand)]
         action: TrialsCmd,
     },
-    /// Outil 2 : Extracteur de Recettes « Zéro Blabla »
+    /// Tool 2: Zero-Fluff Recipe Extractor
     Recipe {
         #[command(subcommand)]
         action: RecipeCmd,
     },
-    /// Outil 3 : Nettoyeur & Catégoriseur Bancaire (CSV)
+    /// Tool 3: Bank Statement CSV Cleaner & Categorizer
     Bank {
         #[command(subcommand)]
         action: BankCmd,
     },
-    /// Outil 4 : AI Chat Vault (archives IA & recherche FTS5)
+    /// Tool 4: AI Chat Vault (archives & FTS5 search)
     Vault {
         #[command(subcommand)]
         action: VaultCmd,
     },
-    /// Outil 5 : Any-Site Price Watcher (suivi de prix)
+    /// Tool 5: Any-Site Price Watcher
     Prices {
         #[command(subcommand)]
         action: PricesCmd,
     },
-    /// Outil 6 : Planificateur Anti-Cécité Temporelle
+    /// Tool 6: Anti-Time-Blindness Planner
     Planner {
         #[command(subcommand)]
         action: PlannerCmd,
     },
-    /// Outil 7 : Carnet d'Entretien Maison / Voiture / Matériel
+    /// Tool 7: Home / Car / Gear Maintenance Logbook
     Maintenance {
         #[command(subcommand)]
         action: MaintenanceCmd,
     },
-    /// Outil 8 : Tracker de Versions de CV & Candidatures
+    /// Tool 8: CV Version & Job Application Tracker
     Jobs {
         #[command(subcommand)]
         action: JobsCmd,
     },
-    /// Outil 9 : Mini-CRM Perso & Mémoire Sociale
+    /// Tool 9: Personal Mini-CRM & Social Memory
     Crm {
         #[command(subcommand)]
         action: CrmCmd,
     },
-    /// Outil 10 : Nettoyeur de Texte & Utilitaires Rapides
+    /// Tool 10: Text Cleaner & Quick Utilities
     Text {
         #[command(subcommand)]
         action: TextCmd,
@@ -193,7 +193,7 @@ pub enum MaintenanceCmd {
     },
     AddAsset {
         name: String,
-        #[arg(long, default_value = "Maison")]
+        #[arg(long, default_value = "Home")]
         category: String,
     },
 }
@@ -206,7 +206,7 @@ pub enum JobsCmd {
         company: String,
         role: String,
         cv_version: String,
-        #[arg(long, default_value = "Envoyé")]
+        #[arg(long, default_value = "Applied")]
         status: String,
     },
 }
@@ -248,49 +248,49 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
     match cmd {
         Commands::Info => {
             println!("LocalForge Toolbox v{}", env!("CARGO_PKG_VERSION"));
-            println!("Mode actif : {}", paths.mode.label_fr());
-            println!("Base SQLite : {}", paths.db_path.display());
-            println!("Configuration : {}", paths.config_path.display());
-            println!("Exports : {}", paths.exports_dir.display());
-            println!("Version du schéma : v{}", db.schema_version()?);
+            println!("Active mode : {}", paths.mode.label());
+            println!("SQLite DB   : {}", paths.db_path.display());
+            println!("Config      : {}", paths.config_path.display());
+            println!("Exports     : {}", paths.exports_dir.display());
+            println!("Schema ver. : v{}", db.schema_version()?);
         }
         Commands::Demo { seed, reset } => {
             if reset {
                 db.clear_all_data()?;
-                println!("Base de données vidée avec succès.");
+                println!("Database cleared successfully.");
             }
             if seed {
                 backup::seed_demo_data(db)?;
-                println!("Données de démonstration générées pour les 10 outils.");
+                println!("Demo data seeded for all 10 tools.");
             }
             if !seed && !reset {
-                println!("Utilisez --seed pour générer des données de démo ou --reset pour vider la base.");
+                println!("Use --seed to populate demo data or --reset to clear the database.");
             }
         }
         Commands::Backup { output, json } => {
             if json {
                 backup::export_json_backup(db, &output)?;
-                println!("Sauvegarde JSON créée : {}", output.display());
+                println!("JSON backup created: {}", output.display());
             } else {
                 db.backup_to(&output)?;
-                println!("Sauvegarde SQLite créée : {}", output.display());
+                println!("SQLite backup created: {}", output.display());
             }
         }
         Commands::Restore { input } => {
             backup::import_json_backup(db, &input)?;
-            println!("Sauvegarde JSON restaurée depuis : {}", input.display());
+            println!("JSON backup restored from: {}", input.display());
         }
         Commands::Trials { action } => match action {
             TrialsCmd::List => {
                 let items = trials::list_trials(db)?;
                 let sum = trials::compute_summary(&items, Local::now().date_naive());
                 println!(
-                    "Abonnements actifs: {} | Mensuel: {:.2} € | Annuel: {:.2} € | Échéances ≤ 7j: {}",
+                    "Active subscriptions: {} | Monthly: {:.2} | Yearly: {:.2} | Due <= 7d: {}",
                     sum.active_count, sum.monthly_total, sum.yearly_total, sum.expiring_soon_count
                 );
                 for t in items {
                     println!(
-                        "- [{}] {} : {:.2} {} ({}) — échéance {}",
+                        "- [{}] {} : {:.2} {} ({}) — due {}",
                         t.status, t.name, t.price, t.currency, t.billing_cycle, t.renewal_date
                     );
                 }
@@ -298,10 +298,10 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             TrialsCmd::Expiring { days } => {
                 let items = trials::expiring_within_days(db, days)?;
                 if items.is_empty() {
-                    println!("Aucun essai ou abonnement n'expire dans les {days} jours.");
+                    println!("No trials or subscriptions expiring within {days} days.");
                 } else {
                     for (t, d) in items {
-                        println!("- {} : J{:+} ({}) — {}", t.name, d, t.renewal_date, t.cancel_url);
+                        println!("- {} : D{:+} ({}) — {}", t.name, d, t.renewal_date, t.cancel_url);
                     }
                 }
             }
@@ -319,14 +319,14 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
                         notes: String::new(),
                     },
                 )?;
-                println!("Abonnement/essai ajouté (id={id}).");
+                println!("Subscription/trial added (id={id}).");
             }
         },
         Commands::Recipe { action } => match action {
             RecipeCmd::List { ingredient } => {
                 let recs = recipes::list_recipes(db, &ingredient)?;
                 for r in recs {
-                    println!("- [#{}] {} ({} ingrédients, {} étapes)", r.id, r.title, r.ingredients.len(), r.steps.len());
+                    println!("- [#{}] {} ({} ingredients, {} steps)", r.id, r.title, r.ingredients.len(), r.steps.len());
                 }
             }
             RecipeCmd::Extract { url, save } => {
@@ -334,14 +334,14 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
                 println!("{}", r.to_markdown());
                 if save {
                     let id = recipes::save_recipe(db, &r)?;
-                    println!("Recette sauvegardée (id={id}).");
+                    println!("Recipe saved (id={id}).");
                 }
             }
         },
         Commands::Bank { action } => match action {
             BankCmd::Import { file } => {
                 let n = bank::import_csv_file(db, &file)?;
-                println!("{n} transactions importées et catégorisées.");
+                println!("{n} transactions imported and categorized.");
             }
             BankCmd::Summary => {
                 let txs = bank::list_transactions(db)?;
@@ -351,7 +351,7 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             }
             BankCmd::Export { output } => {
                 let n = bank::export_cleaned_csv(db, &output)?;
-                println!("{n} transactions exportées vers {}", output.display());
+                println!("{n} transactions exported to {}", output.display());
             }
         },
         Commands::Vault { action } => match action {
@@ -363,32 +363,32 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             }
             VaultCmd::Add { title, content, model, tags } => {
                 let id = vault::create_chat(db, &title, &model, &tags, "", &content)?;
-                println!("Conversation archivée (id={id}).");
+                println!("Conversation archived (id={id}).");
             }
             VaultCmd::ImportJson { file } => {
                 let raw = std::fs::read_to_string(&file)
-                    .with_context(|| format!("Lecture impossible: {:?}", file))?;
+                    .with_context(|| format!("Failed to read file: {:?}", file))?;
                 let n = vault::import_json_export(db, &raw)?;
-                println!("{n} conversations importées dans AI Chat Vault.");
+                println!("{n} conversations imported into AI Chat Vault.");
             }
         },
         Commands::Prices { action } => match action {
             PricesCmd::List => {
                 for p in prices::list_price_items(db)? {
                     let lp = p.last_price.map(|v| format!("{v:.2}")).unwrap_or_else(|| "—".into());
-                    println!("- [#{}] {} : {} {} (cible: {:.2} {})", p.id, p.name, lp, p.currency, p.target_price, p.currency);
+                    println!("- [#{}] {} : {} {} (target: {:.2} {})", p.id, p.name, lp, p.currency, p.target_price, p.currency);
                 }
             }
             PricesCmd::Add { name, url, target_price, selector } => {
                 let id = prices::create_price_item(db, &name, &url, &selector, target_price, "EUR")?;
-                println!("Produit ajouté au suivi de prix (id={id}).");
+                println!("Product added to price watcher (id={id}).");
             }
             PricesCmd::Check => {
                 for p in prices::list_price_items(db)? {
                     match prices::fetch_price_from_url(&p.url, &p.css_selector) {
                         Ok(val) => {
                             let o = prices::record_price(db, p.id, val)?;
-                            println!("✓ {} : {:.2} {}{}", o.item_name, o.new_price, p.currency, if o.hit_target { " [CIBLE ATTEINTE!]" } else { "" });
+                            println!("✓ {} : {:.2} {}{}", o.item_name, o.new_price, p.currency, if o.hit_target { " [TARGET REACHED!]" } else { "" });
                         }
                         Err(e) => println!("✗ {} : {}", p.name, e),
                     }
@@ -403,7 +403,7 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             }
             PlannerCmd::Add { title, minutes, deadline, priority } => {
                 let id = planner::create_task(db, &title, minutes, &deadline, None, priority)?;
-                println!("Tâche ajoutée (id={id}).");
+                println!("Task added (id={id}).");
             }
             PlannerCmd::Schedule { start_hour, buffer } => {
                 let tasks = planner::list_tasks(db)?;
@@ -416,17 +416,17 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             MaintenanceCmd::List => {
                 for a in maintenance::list_assets(db)? {
                     let total = maintenance::total_cost_for_asset(db, a.id)?;
-                    println!("- [#{}] {} ({}) — coût total: {:.2} €", a.id, a.name, a.category, total);
+                    println!("- [#{}] {} ({}) — total cost: {:.2} €", a.id, a.name, a.category, total);
                 }
             }
             MaintenanceCmd::Upcoming { days } => {
                 for u in maintenance::upcoming_maintenances(db, days)? {
-                    println!("- {} : {} — échéance {} (J{:+})", u.asset_name, u.description, u.next_due_date, u.days_remaining);
+                    println!("- {} : {} — due {} (D{:+})", u.asset_name, u.description, u.next_due_date, u.days_remaining);
                 }
             }
             MaintenanceCmd::AddAsset { name, category } => {
                 let id = maintenance::create_asset(db, &name, &category, "", "", None, "")?;
-                println!("Équipement ajouté (id={id}).");
+                println!("Asset added (id={id}).");
             }
         },
         Commands::Jobs { action } => match action {
@@ -438,29 +438,29 @@ pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut D
             JobsCmd::Stats => {
                 let apps = jobs::list_applications(db)?;
                 for s in jobs::cv_conversion_stats(&apps) {
-                    println!("- {} : {}/{} entretiens ({:.1}%), {} offres", s.cv_version, s.interviews, s.total_sent, s.response_rate_pct, s.offers);
+                    println!("- {} : {}/{} interviews ({:.1}%), {} offers", s.cv_version, s.interviews, s.total_sent, s.response_rate_pct, s.offers);
                 }
             }
             JobsCmd::Add { company, role, cv_version, status } => {
                 let id = jobs::create_application(db, &company, &role, "", &cv_version, "", &status, "")?;
-                println!("Candidature enregistrée (id={id}).");
+                println!("Application saved (id={id}).");
             }
         },
         Commands::Crm { action } => match action {
             CrmCmd::List => {
                 for c in crm::list_contacts(db)? {
-                    println!("- [#{}] {} ({}) — relance: {}", c.id, c.name, c.context, c.next_followup);
+                    println!("- [#{}] {} ({}) — follow-up: {}", c.id, c.name, c.context, c.next_followup);
                 }
             }
             CrmCmd::Debts => {
                 for d in crm::list_debts(db)? {
-                    let dir = if d.direction == "owed_to_me" { "Me doit" } else { "Je dois" };
-                    println!("- [{}] {} ({}) : {}", if d.settled { "Réglé" } else { "En cours" }, d.contact_name, dir, d.item_or_amount);
+                    let dir = if d.direction == "owed_to_me" { "Owes me" } else { "I owe" };
+                    println!("- [{}] {} ({}) : {}", if d.settled { "Settled" } else { "Open" }, d.contact_name, dir, d.item_or_amount);
                 }
             }
             CrmCmd::Add { name, context, followup } => {
                 let id = crm::create_contact(db, &name, &context, "", &followup, "")?;
-                println!("Contact ajouté (id={id}).");
+                println!("Contact added (id={id}).");
             }
         },
         Commands::Text { action } => match action {

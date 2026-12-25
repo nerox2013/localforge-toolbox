@@ -6,10 +6,10 @@ use localforge_tools::{bank, prices, recipes, trials, vault};
 use std::sync::mpsc;
 
 // ============================================================================
-// OUTIL 1 : TRIAL GUARD
+// TOOL 1: TRIAL GUARD
 // ============================================================================
 pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
-    ui.heading("🛡 1. Trial Guard — Essais gratuits & Abonnements");
+    ui.heading("🛡 1. Trial Guard — Free Trials & Subscriptions");
     ui.add_space(6.0);
 
     let items = trials::list_trials(&app.db).unwrap_or_default();
@@ -18,23 +18,23 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(format!("Actifs : {}", sum.active_count)).strong());
+            ui.label(RichText::new(format!("Active: {}", sum.active_count)).strong());
             ui.separator();
             ui.label(
-                RichText::new(format!("Coût mensuel : {:.2} €", sum.monthly_total))
+                RichText::new(format!("Monthly cost: {:.2}", sum.monthly_total))
                     .strong()
                     .color(theme::ACCENT),
             );
             ui.separator();
             ui.label(
-                RichText::new(format!("Coût annuel : {:.2} €", sum.yearly_total))
+                RichText::new(format!("Yearly cost: {:.2}", sum.yearly_total))
                     .strong()
                     .color(theme::WARNING),
             );
             ui.separator();
             let exp_col = if sum.expiring_soon_count > 0 { theme::DANGER } else { theme::SUCCESS };
             ui.label(
-                RichText::new(format!("Échéances ≤ 7j : {}", sum.expiring_soon_count))
+                RichText::new(format!("Due ≤ 7d: {}", sum.expiring_soon_count))
                     .strong()
                     .color(exp_col),
             );
@@ -44,13 +44,13 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
     ui.add_space(8.0);
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Ajouter un abonnement ou essai gratuit").strong());
+        ui.label(RichText::new("Add a subscription or free trial").strong());
         ui.horizontal_wrapped(|ui| {
-            ui.label("Nom :");
-            ui.add(TextEdit::singleline(&mut app.trial_name).desired_width(170.0).hint_text("Ex: Netflix"));
-            ui.label("Prix (€) :");
+            ui.label("Name:");
+            ui.add(TextEdit::singleline(&mut app.trial_name).desired_width(170.0).hint_text("e.g. Netflix"));
+            ui.label("Price:");
             ui.add(TextEdit::singleline(&mut app.trial_price).desired_width(65.0));
-            ui.label("Cycle :");
+            ui.label("Cycle:");
             ComboBox::from_id_salt("trial_cycle_cb")
                 .selected_text(&app.trial_cycle)
                 .show_ui(ui, |ui| {
@@ -58,17 +58,17 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
                     ui.selectable_value(&mut app.trial_cycle, "yearly".into(), "yearly");
                     ui.selectable_value(&mut app.trial_cycle, "trial".into(), "trial");
                 });
-            ui.label("Échéance (AAAA-MM-JJ) :");
+            ui.label("Renewal (YYYY-MM-DD):");
             ui.add(TextEdit::singleline(&mut app.trial_date).desired_width(100.0));
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label("Lien résiliation :");
+            ui.label("Cancel URL:");
             ui.add(TextEdit::singleline(&mut app.trial_url).desired_width(260.0).hint_text("https://..."));
-            ui.label("Notes :");
+            ui.label("Notes:");
             ui.add(TextEdit::singleline(&mut app.trial_notes).desired_width(180.0));
-            if ui.button("➕ Ajouter").clicked() {
+            if ui.button("➕ Add").clicked() {
                 if app.trial_name.trim().is_empty() {
-                    app.toast(ToastKind::Error, "Le nom est obligatoire.");
+                    app.toast(ToastKind::Error, "Name is required.");
                 } else {
                     let price = app.trial_price.replace(',', ".").parse::<f64>().unwrap_or(0.0);
                     match trials::create_trial(
@@ -88,9 +88,9 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
                             app.trial_name.clear();
                             app.trial_url.clear();
                             app.trial_notes.clear();
-                            app.toast(ToastKind::Success, "Abonnement enregistré.");
+                            app.toast(ToastKind::Success, "Subscription saved.");
                         }
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur: {e}")),
+                        Err(e) => app.toast(ToastKind::Error, format!("Error: {e}")),
                     }
                 }
             }
@@ -115,18 +115,18 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
                 ui.label(RichText::new(format!("[{}]", item.status)).color(status_col));
                 ui.label(format!("{:.2} {} ({})", item.price, item.currency, item.billing_cycle));
                 let day_txt = match days {
-                    Some(d) if d < 0 => format!("Dépassé ({d}j)"),
-                    Some(d) => format!("Dans {d}j ({})", item.renewal_date),
+                    Some(d) if d < 0 => format!("Overdue ({d}d)"),
+                    Some(d) => format!("In {d}d ({})", item.renewal_date),
                     None => item.renewal_date.clone(),
                 };
                 ui.label(
                     RichText::new(day_txt).color(if is_urgent { theme::DANGER } else { theme::muted_color(app.cfg.theme) }),
                 );
-                if !item.cancel_url.is_empty() && ui.small_button("📋 Copier lien résiliation").clicked() {
-                    app.copy_to_clipboard(&item.cancel_url, "Lien de résiliation");
+                if !item.cancel_url.is_empty() && ui.small_button("📋 Copy cancel URL").clicked() {
+                    app.copy_to_clipboard(&item.cancel_url, "Cancel URL");
                 }
                 let next_status = if item.status == "active" { "cancelled" } else { "active" };
-                let toggle_lbl = if item.status == "active" { "Résilier" } else { "Réactiver" };
+                let toggle_lbl = if item.status == "active" { "Cancel" } else { "Reactivate" };
                 if ui.small_button(toggle_lbl).clicked() {
                     let _ = trials::update_trial_status(&app.db, item.id, next_status);
                 }
@@ -143,29 +143,29 @@ pub fn show_trials(app: &mut LocalForgeApp, ui: &mut Ui) {
 }
 
 // ============================================================================
-// OUTIL 2 : EXTRACTEUR DE RECETTES « ZÉRO BLABLA »
+// TOOL 2: ZERO-FLUFF RECIPE EXTRACTOR
 // ============================================================================
 pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
-    ui.heading("🍳 2. Extracteur de Recettes « Zéro Blabla »");
+    ui.heading("🍳 2. Zero-Fluff Recipe Extractor");
     ui.add_space(6.0);
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label("URL :");
+            ui.label("URL:");
             ui.add(
                 TextEdit::singleline(&mut app.recipe_url)
                     .desired_width(420.0)
-                    .hint_text("https://www.marmiton.org/..."),
+                    .hint_text("https://www.example.com/recipe/..."),
             );
-            if ui.button("⚡ Extraire & Sauvegarder").clicked() {
+            if ui.button("⚡ Extract & Save").clicked() {
                 match recipes::fetch_and_parse_recipe(&app.recipe_url) {
                     Ok(rec) => match recipes::save_recipe(&app.db, &rec) {
                         Ok(id) => {
                             app.recipe_selected_id = Some(id);
                             app.recipe_url.clear();
-                            app.toast(ToastKind::Success, format!("Recette « {} » extraite !", rec.title));
+                            app.toast(ToastKind::Success, format!("Recipe \"{}\" extracted!", rec.title));
                         }
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur DB: {e}")),
+                        Err(e) => app.toast(ToastKind::Error, format!("DB error: {e}")),
                     },
                     Err(e) => {
                         app.recipe_show_manual = true;
@@ -173,13 +173,13 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
                     }
                 }
             }
-            ui.checkbox(&mut app.recipe_show_manual, "Secours : coller HTML / texte");
+            ui.checkbox(&mut app.recipe_show_manual, "Fallback: paste HTML / text");
         });
 
         if app.recipe_show_manual {
             ui.add_space(4.0);
             ui.label(
-                RichText::new("Si le site bloque ou utilise 100 % JavaScript, collez le code HTML ou le texte brut de la recette ci-dessous :")
+                RichText::new("If the site blocks requests or is JS-only, paste the raw HTML or recipe text below:")
                     .small()
                     .color(theme::muted_color(app.cfg.theme)),
             );
@@ -188,15 +188,15 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
                     .desired_rows(5)
                     .desired_width(f32::INFINITY),
             );
-            if ui.button("📥 Parser et sauvegarder le contenu collé").clicked() {
+            if ui.button("📥 Parse and save pasted content").clicked() {
                 match recipes::parse_recipe_from_input(&app.recipe_manual_input, &app.recipe_url) {
                     Ok(rec) => match recipes::save_recipe(&app.db, &rec) {
                         Ok(id) => {
                             app.recipe_selected_id = Some(id);
                             app.recipe_manual_input.clear();
-                            app.toast(ToastKind::Success, format!("Recette « {} » sauvegardée !", rec.title));
+                            app.toast(ToastKind::Success, format!("Recipe \"{}\" saved!", rec.title));
                         }
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur DB: {e}")),
+                        Err(e) => app.toast(ToastKind::Error, format!("DB error: {e}")),
                     },
                     Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                 }
@@ -207,14 +207,14 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
     ui.add_space(8.0);
 
     ui.horizontal(|ui| {
-        ui.label("🔍 Filtrer par titre ou ingrédient :");
+        ui.label("🔍 Filter by title or ingredient:");
         ui.add(TextEdit::singleline(&mut app.recipe_filter).desired_width(260.0));
     });
     ui.add_space(6.0);
 
     let recs = recipes::list_recipes(&app.db, &app.recipe_filter).unwrap_or_default();
     ui.columns(2, |cols| {
-        cols[0].label(RichText::new(format!("Recettes sauvegardées ({})", recs.len())).strong());
+        cols[0].label(RichText::new(format!("Saved Recipes ({})", recs.len())).strong());
         for r in &recs {
             let selected = app.recipe_selected_id == Some(r.id);
             cols[0].horizontal(|ui| {
@@ -234,15 +234,15 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
             theme::card_frame(app.cfg.theme).show(&mut cols[1], |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.heading(&sel.title);
-                    if ui.button("📄 Exporter .md").clicked() {
+                    if ui.button("📄 Export .md").clicked() {
                         if let Some(path) = rfd::FileDialog::new()
                             .set_file_name(format!("{}.md", sel.title.replace(' ', "_")))
                             .add_filter("Markdown", &["md"])
                             .save_file()
                         {
                             match std::fs::write(&path, sel.to_markdown()) {
-                                Ok(_) => app.toast(ToastKind::Success, format!("Exporté vers {}", path.display())),
-                                Err(e) => app.toast(ToastKind::Error, format!("Erreur export: {e}")),
+                                Ok(_) => app.toast(ToastKind::Success, format!("Exported to {}", path.display())),
+                                Err(e) => app.toast(ToastKind::Error, format!("Export error: {e}")),
                             }
                         }
                     }
@@ -250,7 +250,7 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
                 if !sel.prep_time.is_empty() || !sel.cook_time.is_empty() || !sel.servings.is_empty() {
                     ui.label(
                         RichText::new(format!(
-                            "Prép: {} | Cuisson: {} | Portions: {}",
+                            "Prep: {} | Cook: {} | Servings: {}",
                             sel.prep_time, sel.cook_time, sel.servings
                         ))
                         .small()
@@ -258,12 +258,12 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
                     );
                 }
                 ui.separator();
-                ui.label(RichText::new("Ingrédients").strong());
+                ui.label(RichText::new("Ingredients").strong());
                 for ing in &sel.ingredients {
                     ui.label(format!("• {ing}"));
                 }
                 ui.add_space(6.0);
-                ui.label(RichText::new("Étapes").strong());
+                ui.label(RichText::new("Steps").strong());
                 for (i, step) in sel.steps.iter().enumerate() {
                     ui.label(format!("{}. {}", i + 1, step));
                 }
@@ -273,47 +273,47 @@ pub fn show_recipes(app: &mut LocalForgeApp, ui: &mut Ui) {
 }
 
 // ============================================================================
-// OUTIL 3 : NETTOYEUR & CATÉGORISEUR DE RELEVÉS BANCAIRES (CSV)
+// TOOL 3: BANK STATEMENT CSV CLEANER & CATEGORIZER
 // ============================================================================
 pub fn show_bank(app: &mut LocalForgeApp, ui: &mut Ui) {
-    ui.heading("💳 3. Nettoyeur & Catégoriseur de Relevés Bancaires (CSV)");
+    ui.heading("💳 3. Bank Statement CSV Cleaner & Categorizer");
     let _ = bank::ensure_default_rules(&app.db);
     ui.add_space(6.0);
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            if ui.button("📂 Importer un relevé CSV").clicked() {
+            if ui.button("📂 Import CSV statement").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
-                    .add_filter("CSV Bancaire", &["csv", "txt"])
+                    .add_filter("Bank CSV", &["csv", "txt"])
                     .pick_file()
                 {
                     match bank::import_csv_file(&app.db, &path) {
-                        Ok(n) => app.toast(ToastKind::Success, format!("{n} transactions importées et catégorisées !")),
+                        Ok(n) => app.toast(ToastKind::Success, format!("{n} transactions imported and categorized!")),
                         Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                     }
                 }
             }
-            if ui.button("🔄 Recatégoriser tout").clicked() {
+            if ui.button("🔄 Recategorize all").clicked() {
                 match bank::recategorize_all(&app.db) {
-                    Ok(n) => app.toast(ToastKind::Info, format!("{n} transactions mises à jour.")),
+                    Ok(n) => app.toast(ToastKind::Info, format!("{n} transactions updated.")),
                     Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                 }
             }
-            if ui.button("💾 Exporter CSV nettoyé").clicked() {
+            if ui.button("💾 Export cleaned CSV").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
-                    .set_file_name("releve_nettoye.csv")
+                    .set_file_name("cleaned_statement.csv")
                     .add_filter("CSV", &["csv"])
                     .save_file()
                 {
                     match bank::export_cleaned_csv(&app.db, &path) {
-                        Ok(n) => app.toast(ToastKind::Success, format!("{n} lignes exportées vers {}", path.display())),
+                        Ok(n) => app.toast(ToastKind::Success, format!("{n} rows exported to {}", path.display())),
                         Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                     }
                 }
             }
-            if ui.button("🗑 Vider les transactions").clicked() {
+            if ui.button("🗑 Clear transactions").clicked() {
                 let _ = bank::clear_transactions(&app.db);
-                app.toast(ToastKind::Info, "Transactions effacées.");
+                app.toast(ToastKind::Info, "Transactions cleared.");
             }
         });
     });
@@ -325,16 +325,16 @@ pub fn show_bank(app: &mut LocalForgeApp, ui: &mut Ui) {
 
     ui.columns(2, |cols| {
         theme::card_frame(app.cfg.theme).show(&mut cols[0], |ui| {
-            ui.label(RichText::new("Récapitulatif par catégorie").strong());
+            ui.label(RichText::new("Summary by Category").strong());
             ui.add_space(4.0);
             if stats.is_empty() {
-                ui.label(RichText::new("Importez un fichier CSV pour voir la répartition.").color(theme::muted_color(app.cfg.theme)));
+                ui.label(RichText::new("Import a CSV file to see the breakdown.").color(theme::muted_color(app.cfg.theme)));
             } else {
                 for s in &stats {
                     let col = if s.total >= 0.0 { theme::SUCCESS } else { theme::WARNING };
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&s.category).strong());
-                        ui.label(RichText::new(format!("{:.2} €", s.total)).color(col));
+                        ui.label(RichText::new(format!("{:.2}", s.total)).color(col));
                         ui.label(RichText::new(format!("({} ops • {:.1}%)", s.count, s.percentage)).small());
                     });
                 }
@@ -342,22 +342,22 @@ pub fn show_bank(app: &mut LocalForgeApp, ui: &mut Ui) {
         });
 
         theme::card_frame(app.cfg.theme).show(&mut cols[1], |ui| {
-            ui.label(RichText::new("Règles de catégorisation").strong());
+            ui.label(RichText::new("Categorization Rules").strong());
             ui.horizontal_wrapped(|ui| {
-                ui.add(TextEdit::singleline(&mut app.bank_rule_kw).desired_width(120.0).hint_text("Mot-clé (ex: SNCF)"));
-                ui.add(TextEdit::singleline(&mut app.bank_rule_cat).desired_width(120.0).hint_text("Catégorie"));
-                if ui.button("➕ Règle").clicked() && !app.bank_rule_kw.trim().is_empty() {
+                ui.add(TextEdit::singleline(&mut app.bank_rule_kw).desired_width(120.0).hint_text("Keyword (e.g. UBER)"));
+                ui.add(TextEdit::singleline(&mut app.bank_rule_cat).desired_width(120.0).hint_text("Category"));
+                if ui.button("➕ Rule").clicked() && !app.bank_rule_kw.trim().is_empty() {
                     let _ = bank::add_rule(&app.db, &app.bank_rule_kw, &app.bank_rule_cat, 5);
                     app.bank_rule_kw.clear();
                     let _ = bank::recategorize_all(&app.db);
-                    app.toast(ToastKind::Success, "Règle ajoutée et appliquée.");
+                    app.toast(ToastKind::Success, "Rule added and applied.");
                 }
             });
             ui.add_space(4.0);
             egui::ScrollArea::vertical().max_height(150.0).show(ui, |ui| {
                 for r in rules.iter().take(30) {
                     ui.horizontal(|ui| {
-                        ui.label(format!("« {} » → {}", r.keyword, r.category));
+                        ui.label(format!("\"{}\" → {}", r.keyword, r.category));
                         if ui.small_button("×").clicked() {
                             let _ = bank::delete_rule(&app.db, r.id);
                         }
@@ -377,7 +377,7 @@ pub fn show_bank(app: &mut LocalForgeApp, ui: &mut Ui) {
                     ui.label(&tx.label);
                     ui.label(RichText::new(format!("[{}]", tx.category)).color(theme::ACCENT));
                     let col = if tx.amount >= 0.0 { theme::SUCCESS } else { theme::DANGER };
-                    ui.label(RichText::new(format!("{:+.2} €", tx.amount)).color(col).strong());
+                    ui.label(RichText::new(format!("{:+.2}", tx.amount)).color(col).strong());
                 });
             }
         });
@@ -385,23 +385,23 @@ pub fn show_bank(app: &mut LocalForgeApp, ui: &mut Ui) {
 }
 
 // ============================================================================
-// OUTIL 4 : AI CHAT VAULT
+// TOOL 4: AI CHAT VAULT
 // ============================================================================
 pub fn show_vault(app: &mut LocalForgeApp, ui: &mut Ui) {
-    ui.heading("🤖 4. AI Chat Vault — Archiveur de conversations IA");
+    ui.heading("🤖 4. AI Chat Vault — Local Conversation Archive");
     ui.add_space(6.0);
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label("🔍 Recherche plein texte (FTS5) :");
-            ui.add(TextEdit::singleline(&mut app.vault_search).desired_width(280.0).hint_text("Mot-clé, code, modèle..."));
-            if ui.button("📂 Importer export JSON (ChatGPT / Claude)").clicked() {
+            ui.label("🔍 Full-text search (FTS5):");
+            ui.add(TextEdit::singleline(&mut app.vault_search).desired_width(280.0).hint_text("Keyword, code, model..."));
+            if ui.button("📂 Import JSON export (ChatGPT / Claude)").clicked() {
                 if let Some(path) = rfd::FileDialog::new().add_filter("JSON", &["json"]).pick_file() {
                     match std::fs::read_to_string(&path).and_then(|s| {
                         vault::import_json_export(&app.db, &s)
                             .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
                     }) {
-                        Ok(n) => app.toast(ToastKind::Success, format!("{n} conversations importées !")),
+                        Ok(n) => app.toast(ToastKind::Success, format!("{n} conversations imported!")),
                         Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                     }
                 }
@@ -412,31 +412,31 @@ pub fn show_vault(app: &mut LocalForgeApp, ui: &mut Ui) {
     ui.add_space(8.0);
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Archiver une nouvelle conversation (Markdown / texte)").strong());
+        ui.label(RichText::new("Archive a new conversation (Markdown / text)").strong());
         ui.horizontal_wrapped(|ui| {
-            ui.label("Titre :");
+            ui.label("Title:");
             ui.add(TextEdit::singleline(&mut app.vault_title).desired_width(200.0));
-            ui.label("Modèle :");
+            ui.label("Model:");
             ui.add(TextEdit::singleline(&mut app.vault_model).desired_width(110.0));
-            ui.label("Tags :");
+            ui.label("Tags:");
             ui.add(TextEdit::singleline(&mut app.vault_tags).desired_width(150.0).hint_text("rust,sql"));
         });
         ui.add(
             TextEdit::multiline(&mut app.vault_content)
                 .desired_rows(4)
                 .desired_width(f32::INFINITY)
-                .hint_text("Collez ici votre conversation ou snippet IA..."),
+                .hint_text("Paste your AI conversation or snippet here..."),
         );
-        if ui.button("💾 Archiver dans le coffre").clicked() {
+        if ui.button("💾 Save to vault").clicked() {
             if app.vault_title.trim().is_empty() || app.vault_content.trim().is_empty() {
-                app.toast(ToastKind::Error, "Titre et contenu obligatoires.");
+                app.toast(ToastKind::Error, "Title and content are required.");
             } else {
                 match vault::create_chat(&app.db, &app.vault_title, &app.vault_model, &app.vault_tags, "", &app.vault_content) {
                     Ok(id) => {
                         app.vault_selected_id = Some(id);
                         app.vault_title.clear();
                         app.vault_content.clear();
-                        app.toast(ToastKind::Success, "Conversation archivée et indexée (FTS5).");
+                        app.toast(ToastKind::Success, "Conversation archived and indexed (FTS5).");
                     }
                     Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                 }
@@ -447,7 +447,7 @@ pub fn show_vault(app: &mut LocalForgeApp, ui: &mut Ui) {
     ui.add_space(8.0);
     let chats = vault::list_or_search_chats(&app.db, &app.vault_search).unwrap_or_default();
     ui.columns(2, |cols| {
-        cols[0].label(RichText::new(format!("Résultats ({})", chats.len())).strong());
+        cols[0].label(RichText::new(format!("Results ({})", chats.len())).strong());
         for c in &chats {
             let sel = app.vault_selected_id == Some(c.id);
             cols[0].horizontal(|ui| {
@@ -464,12 +464,12 @@ pub fn show_vault(app: &mut LocalForgeApp, ui: &mut Ui) {
             theme::card_frame(app.cfg.theme).show(&mut cols[1], |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.heading(&c.title);
-                    if ui.small_button("📋 Copier contenu").clicked() {
+                    if ui.small_button("📋 Copy content").clicked() {
                         app.copy_to_clipboard(&c.content, "Conversation");
                     }
                 });
                 ui.label(
-                    RichText::new(format!("Modèle: {} | Date: {} | Tags: {}", c.model, c.chat_date, c.tags))
+                    RichText::new(format!("Model: {} | Date: {} | Tags: {}", c.model, c.chat_date, c.tags))
                         .small()
                         .color(theme::muted_color(app.cfg.theme)),
                 );
@@ -482,28 +482,28 @@ pub fn show_vault(app: &mut LocalForgeApp, ui: &mut Ui) {
 }
 
 // ============================================================================
-// OUTIL 5 : ANY-SITE PRICE WATCHER
+// TOOL 5: ANY-SITE PRICE WATCHER
 // ============================================================================
 pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
-    ui.heading("📉 5. Any-Site Price Watcher — Suivi de prix universel");
+    ui.heading("📉 5. Any-Site Price Watcher");
     ui.add_space(6.0);
 
     let items = prices::list_price_items(&app.db).unwrap_or_default();
 
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Ajouter un produit à surveiller").strong());
+        ui.label(RichText::new("Track a new product").strong());
         ui.horizontal_wrapped(|ui| {
-            ui.label("Nom :");
+            ui.label("Name:");
             ui.add(TextEdit::singleline(&mut app.price_name).desired_width(170.0));
-            ui.label("URL :");
+            ui.label("URL:");
             ui.add(TextEdit::singleline(&mut app.price_url).desired_width(240.0));
-            ui.label("Sélecteur CSS (opt.) :");
+            ui.label("CSS selector (opt.):");
             ui.add(TextEdit::singleline(&mut app.price_selector).desired_width(120.0).hint_text(".price"));
-            ui.label("Prix cible (€) :");
+            ui.label("Target price:");
             ui.add(TextEdit::singleline(&mut app.price_target).desired_width(65.0));
-            if ui.button("➕ Suivre").clicked() {
+            if ui.button("➕ Track").clicked() {
                 if app.price_name.trim().is_empty() || app.price_url.trim().is_empty() {
-                    app.toast(ToastKind::Error, "Nom et URL requis.");
+                    app.toast(ToastKind::Error, "Name and URL are required.");
                 } else {
                     let target = app.price_target.replace(',', ".").parse::<f64>().unwrap_or(0.0);
                     match prices::create_price_item(&app.db, &app.price_name, &app.price_url, &app.price_selector, target, "EUR") {
@@ -511,7 +511,7 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
                             app.price_name.clear();
                             app.price_url.clear();
                             app.price_selector.clear();
-                            app.toast(ToastKind::Success, "Produit ajouté au suivi de prix.");
+                            app.toast(ToastKind::Success, "Product added to Price Watcher.");
                         }
                         Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                     }
@@ -521,14 +521,14 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
 
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            let btn = ui.add_enabled(!app.price_checking, egui::Button::new("🔄 Vérifier les prix maintenant"));
+            let btn = ui.add_enabled(!app.price_checking, egui::Button::new("🔄 Check prices now"));
             if btn.clicked() {
                 let to_check: Vec<(i64, String, String, String)> = items
                     .iter()
                     .map(|p| (p.id, p.name.clone(), p.url.clone(), p.css_selector.clone()))
                     .collect();
                 if to_check.is_empty() {
-                    app.toast(ToastKind::Info, "Aucun produit à vérifier.");
+                    app.toast(ToastKind::Info, "No products to check.");
                 } else {
                     let (tx, rx) = mpsc::channel();
                     app.price_rx = Some(rx);
@@ -543,12 +543,12 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
                             });
                         }
                     });
-                    app.toast(ToastKind::Info, "Vérification des prix lancée en arrière-plan...");
+                    app.toast(ToastKind::Info, "Checking prices in background...");
                 }
             }
             if app.price_checking {
                 ui.spinner();
-                ui.label("Vérification en cours...");
+                ui.label("Checking...");
             }
         });
     });
@@ -559,7 +559,7 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
         theme::card_frame(app.cfg.theme).show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new(&item.name).strong().size(15.0));
-                let cur_str = item.last_price.map(|p| format!("{p:.2} {}", item.currency)).unwrap_or_else(|| "Non vérifié".into());
+                let cur_str = item.last_price.map(|p| format!("{p:.2} {}", item.currency)).unwrap_or_else(|| "Unchecked".into());
                 let trend_col = match (item.last_price, item.previous_price) {
                     (Some(c), Some(p)) if c < p => theme::SUCCESS,
                     (Some(c), Some(p)) if c > p => theme::DANGER,
@@ -572,11 +572,11 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
                         ui.label(RichText::new(format!("({:+.2} {})", diff, item.currency)).color(trend_col));
                     }
                 }
-                ui.label(RichText::new(format!("Cible : {:.2} {}", item.target_price, item.currency)).small());
-                if ui.small_button("📊 Historique").clicked() {
+                ui.label(RichText::new(format!("Target: {:.2} {}", item.target_price, item.currency)).small());
+                if ui.small_button("📊 History").clicked() {
                     app.price_selected_id = Some(item.id);
                 }
-                if ui.small_button("📋 Coller HTML/prix").clicked() {
+                if ui.small_button("📋 Paste HTML/price").clicked() {
                     app.price_manual_item_id = Some(item.id);
                 }
                 if ui.small_button("🗑").clicked() {
@@ -589,20 +589,20 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
                     ui.add(
                         TextEdit::singleline(&mut app.price_manual_html)
                             .desired_width(300.0)
-                            .hint_text("Collez le prix (ex: 89,90 €) ou un extrait HTML"),
+                            .hint_text("Paste a price (e.g. $89.90) or HTML snippet"),
                     );
-                    if ui.small_button("Enregistrer relevé").clicked() {
+                    if ui.small_button("Save price").clicked() {
                         let parsed = prices::extract_price_from_html(&app.price_manual_html, &item.css_selector)
                             .or_else(|_| {
                                 prices::parse_price_number(&app.price_manual_html)
-                                    .ok_or_else(|| anyhow::anyhow!("Prix non reconnu"))
+                                    .ok_or_else(|| anyhow::anyhow!("Price not recognized"))
                             });
                         match parsed {
                             Ok(val) => {
                                 let _ = prices::record_price(&app.db, item.id, val);
                                 app.price_manual_html.clear();
                                 app.price_manual_item_id = None;
-                                app.toast(ToastKind::Success, format!("Relevé manuel enregistré : {val:.2} €"));
+                                app.toast(ToastKind::Success, format!("Manual price saved: {val:.2}"));
                             }
                             Err(e) => app.toast(ToastKind::Error, format!("{e}")),
                         }
@@ -614,7 +614,7 @@ pub fn show_prices(app: &mut LocalForgeApp, ui: &mut Ui) {
                 let hist = prices::price_history(&app.db, item.id).unwrap_or_default();
                 if !hist.is_empty() {
                     ui.separator();
-                    ui.label(RichText::new("Historique des relevés :").small().strong());
+                    ui.label(RichText::new("Price history:").small().strong());
                     for h in hist.iter().take(8) {
                         ui.label(RichText::new(format!("• {} → {:.2} {}", h.checked_at, h.price, item.currency)).small());
                     }

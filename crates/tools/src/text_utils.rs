@@ -110,8 +110,8 @@ pub fn encode_base64(input: &str) -> String {
 pub fn decode_base64(input: &str) -> Result<String> {
     let bytes = STANDARD
         .decode(input.trim())
-        .map_err(|e| anyhow!("Base64 invalide: {e}"))?;
-    String::from_utf8(bytes).map_err(|e| anyhow!("Données décodées non-UTF8: {e}"))
+        .map_err(|e| anyhow!("Invalid Base64: {e}"))?;
+    String::from_utf8(bytes).map_err(|e| anyhow!("Decoded data is not valid UTF-8: {e}"))
 }
 
 pub fn generate_password(length: usize, include_symbols: bool) -> String {
@@ -133,10 +133,10 @@ pub fn generate_password(length: usize, include_symbols: bool) -> String {
 
 pub fn generate_passphrase(word_count: usize) -> String {
     const WORDS: &[&str] = &[
-        "soleil", "riviere", "montagne", "foret", "etoile", "nuage", "pierre", "horloge",
-        "lanterne", "boussole", "voyage", "horizon", "cascade", "jardin", "atelier", "carnet",
-        "plume", "flamme", "cristal", "orage", "zephyr", "colline", "phare", "sentier",
-        "velours", "marbre", "saphir", "ambre", "cobalt", "ivoire", "galet", "brise",
+        "sun", "river", "mountain", "forest", "star", "cloud", "stone", "clock",
+        "lantern", "compass", "voyage", "horizon", "cascade", "garden", "forge", "notebook",
+        "feather", "flame", "crystal", "storm", "zephyr", "hill", "beacon", "trail",
+        "velvet", "marble", "sapphire", "amber", "cobalt", "ivory", "pebble", "breeze",
     ];
     let mut rng = rand::thread_rng();
     let count = word_count.clamp(3, 10);

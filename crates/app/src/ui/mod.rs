@@ -31,18 +31,18 @@ pub enum NavTab {
 impl NavTab {
     pub fn label(&self) -> &'static str {
         match self {
-            NavTab::Dashboard => "🏠 Tableau de bord",
+            NavTab::Dashboard => "🏠 Dashboard",
             NavTab::Trials => "🛡 1. Trial Guard",
-            NavTab::Recipes => "🍳 2. Recettes Zéro Blabla",
-            NavTab::Bank => "💳 3. Relevés Bancaires",
+            NavTab::Recipes => "🍳 2. Recipe Extractor",
+            NavTab::Bank => "💳 3. Bank CSV Cleaner",
             NavTab::Vault => "🤖 4. AI Chat Vault",
             NavTab::Prices => "📉 5. Price Watcher",
-            NavTab::Planner => "⏱ 6. Planificateur Focus",
-            NavTab::Maintenance => "🔧 7. Carnet d'Entretien",
-            NavTab::Jobs => "📄 8. Tracker CV & Jobs",
-            NavTab::Crm => "👥 9. Mini-CRM Perso",
-            NavTab::TextUtils => "✂ 10. Boîte à Texte",
-            NavTab::Settings => "⚙ Paramètres",
+            NavTab::Planner => "⏱ 6. Focus Planner",
+            NavTab::Maintenance => "🔧 7. Maintenance Log",
+            NavTab::Jobs => "📄 8. CV & Job Tracker",
+            NavTab::Crm => "👥 9. Personal CRM",
+            NavTab::TextUtils => "✂ 10. Text Toolbox",
+            NavTab::Settings => "⚙ Settings",
         }
     }
 }
@@ -61,7 +61,7 @@ pub struct LocalForgeApp {
     pub toasts: Vec<Toast>,
     pub startup_notified: bool,
 
-    // États des formulaires Outils 1-5
+    // Tools 1-5 form state
     pub trial_name: String,
     pub trial_price: String,
     pub trial_cycle: String,
@@ -95,7 +95,7 @@ pub struct LocalForgeApp {
     pub price_rx: Option<Receiver<PriceCheckResult>>,
     pub price_checking: bool,
 
-    // États des formulaires Outils 6-10
+    // Tools 6-10 form state
     pub task_title: String,
     pub task_minutes: i64,
     pub task_deadline: String,
@@ -198,7 +198,7 @@ impl LocalForgeApp {
             focus_last_tick: None,
 
             maint_name: String::new(),
-            maint_category: "Maison".into(),
+            maint_category: "Home".into(),
             maint_purchase: today.clone(),
             maint_warranty: String::new(),
             maint_km: String::new(),
@@ -213,7 +213,7 @@ impl LocalForgeApp {
             job_role: String::new(),
             job_url: String::new(),
             job_cv: "CV_2026_v1.pdf".into(),
-            job_status: "Envoyé".into(),
+            job_status: "Applied".into(),
             job_notes: String::new(),
 
             crm_name: String::new(),
@@ -243,25 +243,24 @@ impl LocalForgeApp {
 
     pub fn copy_to_clipboard(&mut self, text: &str, label: &str) {
         match arboard::Clipboard::new().and_then(|mut cb| cb.set_text(text.to_string())) {
-            Ok(_) => self.toast(ToastKind::Success, format!("{label} copié dans le presse-papiers.")),
-            Err(e) => self.toast(ToastKind::Error, format!("Presse-papiers indisponible: {e}")),
+            Ok(_) => self.toast(ToastKind::Success, format!("{label} copied to clipboard.")),
+            Err(e) => self.toast(ToastKind::Error, format!("Clipboard unavailable: {e}")),
         }
     }
 
     pub fn save_config(&mut self) {
         if let Err(e) = self.cfg.save(&self.paths.config_path) {
-            self.toast(ToastKind::Error, format!("Erreur sauvegarde config: {e}"));
+            self.toast(ToastKind::Error, format!("Failed to save config: {e}"));
         }
     }
 
     pub fn poll_background_tasks(&mut self, ctx: &egui::Context) {
-        // Notification de démarrage unique pour essais expirant sous 7 jours
         if !self.startup_notified {
             self.startup_notified = true;
             if let Ok(urgent) = trials::expiring_within_days(&self.db, 7) {
                 if !urgent.is_empty() {
                     let msg = format!(
-                        "{} essai(s) ou abonnement(s) arrivent à échéance sous 7 jours.",
+                        "{} trial(s) or subscription(s) expiring within 7 days.",
                         urgent.len()
                     );
                     send_notification(self.cfg.notifications_enabled, "LocalForge — Trial Guard", &msg);
@@ -269,7 +268,6 @@ impl LocalForgeApp {
             }
         }
 
-        // Minuteur Focus
         if self.focus_running {
             let now = Instant::now();
             if let Some(last) = self.focus_last_tick {
@@ -282,12 +280,12 @@ impl LocalForgeApp {
                         let title = self
                             .focus_task_title
                             .clone()
-                            .unwrap_or_else(|| "Bloc Focus".into());
-                        self.toast(ToastKind::Success, format!("Minuteur terminé : {title} !"));
+                            .unwrap_or_else(|| "Focus Block".into());
+                        self.toast(ToastKind::Success, format!("Timer finished: {title}!"));
                         send_notification(
                             self.cfg.notifications_enabled,
-                            "LocalForge — Minuteur Focus",
-                            &format!("Session terminée pour « {title} » !"),
+                            "LocalForge — Focus Timer",
+                            &format!("Session completed for \"{title}\"!"),
                         );
                     } else {
                         self.focus_remaining_secs -= elapsed;
@@ -299,7 +297,6 @@ impl LocalForgeApp {
             ctx.request_repaint_after(Duration::from_millis(500));
         }
 
-        // Réception des résultats de vérification de prix (thread dédié)
         let mut finished = false;
         let mut outcomes = Vec::new();
         if let Some(rx) = &self.price_rx {
@@ -321,25 +318,25 @@ impl LocalForgeApp {
                     Ok(o) => {
                         if o.hit_target {
                             let msg = format!(
-                                "Cible atteinte pour {} : {:.2} € !",
+                                "Target reached for {}: {:.2}!",
                                 o.item_name, o.new_price
                             );
                             self.toast(ToastKind::Success, msg.clone());
                             send_notification(
                                 self.cfg.notifications_enabled,
-                                "LocalForge — Baisse de prix",
+                                "LocalForge — Price Drop",
                                 &msg,
                             );
                         } else {
                             self.toast(
                                 ToastKind::Info,
-                                format!("{} mis à jour : {:.2} €", o.item_name, o.new_price),
+                                format!("{} updated: {:.2}", o.item_name, o.new_price),
                             );
                         }
                     }
-                    Err(e) => self.toast(ToastKind::Error, format!("Erreur DB prix: {e}")),
+                    Err(e) => self.toast(ToastKind::Error, format!("Price DB error: {e}")),
                 },
-                Err(e) => self.toast(ToastKind::Error, format!("{} : {e}", res.item_name)),
+                Err(e) => self.toast(ToastKind::Error, format!("{}: {e}", res.item_name)),
             }
         }
         if finished {
@@ -347,7 +344,6 @@ impl LocalForgeApp {
             self.price_checking = false;
         }
 
-        // Purge des toasts > 5s
         self.toasts.retain(|t| t.created_at.elapsed() < Duration::from_secs(5));
         if !self.toasts.is_empty() {
             ctx.request_repaint_after(Duration::from_millis(400));
@@ -359,7 +355,6 @@ impl eframe::App for LocalForgeApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_background_tasks(ctx);
 
-        // Barre de statut en bas
         egui::TopBottomPanel::bottom("status_bar")
             .exact_height(28.0)
             .show(ctx, |ui| {
@@ -369,20 +364,20 @@ impl eframe::App for LocalForgeApp {
                         localforge_core::AppMode::Installed => theme::SUCCESS,
                     };
                     ui.label(
-                        RichText::new(format!(" ● {} ", self.paths.mode.label_fr()))
+                        RichText::new(format!(" ● {} ", self.paths.mode.label()))
                             .strong()
                             .color(badge_color),
                     );
                     ui.separator();
                     ui.label(
-                        RichText::new(format!("DB : {}", self.paths.db_path.display()))
+                        RichText::new(format!("DB: {}", self.paths.db_path.display()))
                             .small()
                             .color(theme::muted_color(self.cfg.theme)),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let theme_lbl = match self.cfg.theme {
-                            ThemeMode::Dark => "☀ Clair",
-                            ThemeMode::Light => "🌙 Sombre",
+                            ThemeMode::Dark => "☀ Light",
+                            ThemeMode::Light => "🌙 Dark",
                         };
                         if ui.small_button(theme_lbl).clicked() {
                             self.cfg.theme = match self.cfg.theme {
@@ -405,7 +400,6 @@ impl eframe::App for LocalForgeApp {
                 });
             });
 
-        // Sidebar de navigation à gauche
         egui::SidePanel::left("sidebar")
             .resizable(false)
             .exact_width(220.0)
@@ -413,7 +407,7 @@ impl eframe::App for LocalForgeApp {
                 ui.add_space(6.0);
                 ui.heading(RichText::new("⚒ LocalForge").strong().color(theme::ACCENT));
                 ui.label(
-                    RichText::new("Toolbox 100 % locale • v1.0.0")
+                    RichText::new("100% local toolbox • v1.0.0")
                         .small()
                         .color(theme::muted_color(self.cfg.theme)),
                 );
@@ -477,9 +471,7 @@ impl eframe::App for LocalForgeApp {
                 });
             });
 
-        // Zone centrale
         egui::CentralPanel::default().show(ctx, |ui| {
-            // Bandeau de Toasts en haut
             if !self.toasts.is_empty() {
                 for toast in &self.toasts {
                     let (bg, fg) = match toast.kind {

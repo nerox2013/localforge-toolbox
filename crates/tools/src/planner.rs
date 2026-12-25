@@ -117,7 +117,7 @@ pub fn build_daily_schedule(
         let buf_end = cursor + Duration::minutes(buffer_mins);
         blocks.push(ScheduleBlock {
             task_id: None,
-            label: format!("Tampon anti-imprévus (+{}%)", buffer_percent.clamp(5, 50)),
+            label: format!("Safety buffer (+{}%)", buffer_percent.clamp(5, 50)),
             start_time: cursor.format("%H:%M").to_string(),
             end_time: buf_end.format("%H:%M").to_string(),
             minutes: buffer_mins,

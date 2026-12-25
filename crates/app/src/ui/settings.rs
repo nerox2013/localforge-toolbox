@@ -5,35 +5,33 @@ use localforge_core::ThemeMode;
 use localforge_tools::backup;
 
 pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
-    ui.heading("⚙ Paramètres, Sauvegarde & Restauration");
+    ui.heading("⚙ Settings, Backup & Restore");
     ui.add_space(8.0);
 
-    // 1. Environnement & Mode actif
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Mode de fonctionnement & Stockage").strong().size(15.0));
+        ui.label(RichText::new("Runtime Mode & Storage").strong().size(15.0));
         ui.add_space(4.0);
-        ui.label(format!("Mode actif : {}", app.paths.mode.label_fr()));
-        ui.label(format!("Dossier de données : {}", app.paths.data_dir.display()));
-        ui.label(format!("Base SQLite : {}", app.paths.db_path.display()));
+        ui.label(format!("Active mode: {}", app.paths.mode.label()));
+        ui.label(format!("Data folder: {}", app.paths.data_dir.display()));
+        ui.label(format!("SQLite database: {}", app.paths.db_path.display()));
         ui.add_space(6.0);
-        if ui.button("📂 Ouvrir le dossier de données").clicked() {
+        if ui.button("📂 Open data folder").clicked() {
             if let Err(e) = open::that(&app.paths.data_dir) {
-                app.toast(ToastKind::Error, format!("Ouverture impossible: {e}"));
+                app.toast(ToastKind::Error, format!("Failed to open folder: {e}"));
             }
         }
     });
 
     ui.add_space(10.0);
 
-    // 2. Préférences UI & Notifications
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Préférences").strong().size(15.0));
+        ui.label(RichText::new("Preferences").strong().size(15.0));
         ui.add_space(4.0);
 
         ui.horizontal(|ui| {
-            ui.label("Thème :");
+            ui.label("Theme:");
             if ui
-                .selectable_label(app.cfg.theme == ThemeMode::Dark, "🌙 Sombre")
+                .selectable_label(app.cfg.theme == ThemeMode::Dark, "🌙 Dark")
                 .clicked()
             {
                 app.cfg.theme = ThemeMode::Dark;
@@ -41,7 +39,7 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
                 app.save_config();
             }
             if ui
-                .selectable_label(app.cfg.theme == ThemeMode::Light, "☀ Clair")
+                .selectable_label(app.cfg.theme == ThemeMode::Light, "☀ Light")
                 .clicked()
             {
                 app.cfg.theme = ThemeMode::Light;
@@ -53,7 +51,7 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
         if ui
             .checkbox(
                 &mut app.cfg.notifications_enabled,
-                "Activer les notifications système (essais J-7, minuteur Focus, baisse de prix)",
+                "Enable system notifications (7-day trials, Focus timer, price drops)",
             )
             .changed()
         {
@@ -61,7 +59,7 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
         }
 
         ui.horizontal(|ui| {
-            ui.label("Marge tampon par défaut du Planificateur (%) :");
+            ui.label("Default Planner buffer margin (%):");
             if ui
                 .add(egui::Slider::new(&mut app.cfg.planner_buffer_percent, 5..=50))
                 .changed()
@@ -73,12 +71,11 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
 
     ui.add_space(10.0);
 
-    // 3. Sauvegarde & Restauration
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Sauvegarde & Restauration").strong().size(15.0));
+        ui.label(RichText::new("Backup & Restore").strong().size(15.0));
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.button("💾 Exporter sauvegarde SQLite (.db)").clicked() {
+            if ui.button("💾 Export SQLite backup (.db)").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .set_file_name("localforge_backup.db")
                     .add_filter("SQLite DB", &["db"])
@@ -87,14 +84,14 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
                     match app.db.backup_to(&path) {
                         Ok(_) => app.toast(
                             ToastKind::Success,
-                            format!("Sauvegarde SQLite créée : {}", path.display()),
+                            format!("SQLite backup saved: {}", path.display()),
                         ),
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur sauvegarde: {e}")),
+                        Err(e) => app.toast(ToastKind::Error, format!("Backup error: {e}")),
                     }
                 }
             }
 
-            if ui.button("📦 Exporter sauvegarde JSON (.json)").clicked() {
+            if ui.button("📦 Export JSON backup (.json)").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .set_file_name("localforge_backup.json")
                     .add_filter("JSON", &["json"])
@@ -103,21 +100,21 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
                     match backup::export_json_backup(&app.db, &path) {
                         Ok(_) => app.toast(
                             ToastKind::Success,
-                            format!("Export JSON créé : {}", path.display()),
+                            format!("JSON export saved: {}", path.display()),
                         ),
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur export JSON: {e}")),
+                        Err(e) => app.toast(ToastKind::Error, format!("JSON export error: {e}")),
                     }
                 }
             }
 
-            if ui.button("♻ Restaurer depuis JSON (.json)").clicked() {
+            if ui.button("♻ Restore from JSON (.json)").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
                     .add_filter("JSON", &["json"])
                     .pick_file()
                 {
                     match backup::import_json_backup(&mut app.db, &path) {
-                        Ok(_) => app.toast(ToastKind::Success, "Données restaurées depuis le JSON !"),
-                        Err(e) => app.toast(ToastKind::Error, format!("Erreur restauration: {e}")),
+                        Ok(_) => app.toast(ToastKind::Success, "Data restored from JSON backup!"),
+                        Err(e) => app.toast(ToastKind::Error, format!("Restore error: {e}")),
                     }
                 }
             }
@@ -126,24 +123,23 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
 
     ui.add_space(10.0);
 
-    // 4. Données de démo & Réinitialisation
     theme::card_frame(app.cfg.theme).show(ui, |ui| {
-        ui.label(RichText::new("Données de démonstration & Réinitialisation").strong().size(15.0));
+        ui.label(RichText::new("Demo Data & Reset").strong().size(15.0));
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.button("✨ Générer des données de démo").clicked() {
+            if ui.button("✨ Generate demo data").clicked() {
                 match backup::seed_demo_data(&mut app.db) {
-                    Ok(_) => app.toast(ToastKind::Success, "Données de démo ajoutées pour les 10 outils."),
-                    Err(e) => app.toast(ToastKind::Error, format!("Erreur démo: {e}")),
+                    Ok(_) => app.toast(ToastKind::Success, "Demo data seeded for all 10 tools."),
+                    Err(e) => app.toast(ToastKind::Error, format!("Demo error: {e}")),
                 }
             }
             if ui
-                .button(RichText::new("🗑 Vider toute la base de données").color(theme::DANGER))
+                .button(RichText::new("🗑 Clear entire database").color(theme::DANGER))
                 .clicked()
             {
                 match app.db.clear_all_data() {
-                    Ok(_) => app.toast(ToastKind::Info, "Toutes les données locales ont été effacées."),
-                    Err(e) => app.toast(ToastKind::Error, format!("Erreur réinitialisation: {e}")),
+                    Ok(_) => app.toast(ToastKind::Info, "All local data has been cleared."),
+                    Err(e) => app.toast(ToastKind::Error, format!("Reset error: {e}")),
                 }
             }
         });

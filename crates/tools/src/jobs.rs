@@ -75,7 +75,7 @@ pub fn create_application(
             offer_url.trim(),
             cv_version.trim(),
             date,
-            if status.trim().is_empty() { "Envoyé" } else { status.trim() },
+            if status.trim().is_empty() { "Applied" } else { status.trim() },
             notes.trim()
         ],
     )?;
@@ -100,9 +100,9 @@ pub fn cv_conversion_stats(apps: &[JobApplication]) -> Vec<CvPerformance> {
     for a in apps {
         let entry = map.entry(a.cv_version.clone()).or_insert((0, 0, 0));
         entry.0 += 1;
-        if a.status == "Entretien" {
+        if a.status == "Interview" || a.status == "Entretien" {
             entry.1 += 1;
-        } else if a.status == "Offre" {
+        } else if a.status == "Offer" || a.status == "Offre" {
             entry.1 += 1;
             entry.2 += 1;
         }
@@ -136,9 +136,9 @@ mod tests {
     #[test]
     fn tracks_cv_conversion_rates() {
         let db = Database::open_in_memory().expect("db");
-        create_application(&db, "Alpha", "Rust Dev", "", "CV_Rust_v2.pdf", "2026-04-01", "Entretien", "").expect("1");
-        create_application(&db, "Beta", "Backend", "", "CV_Rust_v2.pdf", "2026-04-02", "Envoyé", "").expect("2");
-        create_application(&db, "Gamma", "Fullstack", "", "CV_Gen_v1.pdf", "2026-04-03", "Refus", "").expect("3");
+        create_application(&db, "Alpha", "Rust Dev", "", "CV_Rust_v2.pdf", "2026-04-01", "Interview", "").expect("1");
+        create_application(&db, "Beta", "Backend", "", "CV_Rust_v2.pdf", "2026-04-02", "Applied", "").expect("2");
+        create_application(&db, "Gamma", "Fullstack", "", "CV_Gen_v1.pdf", "2026-04-03", "Rejected", "").expect("3");
 
         let apps = list_applications(&db).expect("list");
         let stats = cv_conversion_stats(&apps);

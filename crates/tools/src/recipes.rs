@@ -27,19 +27,19 @@ impl Recipe {
             md.push_str(&format!("**Source :** {}\n", self.source_url));
         }
         if !self.prep_time.is_empty() {
-            md.push_str(&format!("**Préparation :** {}\n", self.prep_time));
+            md.push_str(&format!("**Prep time:** {}\n", self.prep_time));
         }
         if !self.cook_time.is_empty() {
-            md.push_str(&format!("**Cuisson :** {}\n", self.cook_time));
+            md.push_str(&format!("**Cook time:** {}\n", self.cook_time));
         }
         if !self.servings.is_empty() {
-            md.push_str(&format!("**Portions :** {}\n", self.servings));
+            md.push_str(&format!("**Servings:** {}\n", self.servings));
         }
-        md.push_str("\n## Ingrédients\n\n");
+        md.push_str("\n## Ingredients\n\n");
         for ing in &self.ingredients {
             md.push_str(&format!("- {}\n", ing));
         }
-        md.push_str("\n## Étapes\n\n");
+        md.push_str("\n## Steps\n\n");
         for (i, step) in self.steps.iter().enumerate() {
             md.push_str(&format!("{}. {}\n", i + 1, step));
         }

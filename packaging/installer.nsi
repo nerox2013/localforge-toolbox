@@ -1,4 +1,4 @@
-; Script NSIS — LocalForge Toolbox (compilable nativement sous Linux avec makensis ou Windows)
+; NSIS Installer Script — LocalForge Toolbox (compilable on Linux with makensis or Windows)
 !include "MUI2.nsh"
 
 Name "LocalForge Toolbox 1.0.0"
@@ -21,19 +21,19 @@ InstallDirRegKey HKCU "Software\LocalForge" "Install_Dir"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "English"
 
-Section "LocalForge Toolbox (obligatoire)" SecMain
+Section "LocalForge Toolbox (required)" SecMain
     SectionIn RO
     SetOutPath "$INSTDIR"
-    ; IMPORTANT : Ne PAS inclure portable.flag pour activer le mode INSTALLÉ (%APPDATA%\LocalForge)
+    ; IMPORTANT: Do NOT include portable.flag here so the installed version uses %APPDATA%\LocalForge
     File "..\dist\LocalForge-Portable\localforge.exe"
     File "..\README.md"
     File "..\assets\icon.ico"
 
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-    ; Entrée Ajout/Suppression de programmes Windows (HKCU — sans droits admin requis)
+    ; Add/Remove Programs registry entry (HKCU — no admin privileges required)
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "DisplayName" "LocalForge Toolbox"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "DisplayVersion" "1.0.0"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "Publisher" "LocalForge"
@@ -42,13 +42,13 @@ Section "LocalForge Toolbox (obligatoire)" SecMain
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "NoModify" 1
     WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "NoRepair" 1
 
-    ; Raccourcis Menu Démarrer
+    ; Start Menu shortcuts
     CreateDirectory "$SMPROGRAMS\LocalForge Toolbox"
     CreateShortcut "$SMPROGRAMS\LocalForge Toolbox\LocalForge Toolbox.lnk" "$INSTDIR\localforge.exe" "" "$INSTDIR\icon.ico"
-    CreateShortcut "$SMPROGRAMS\LocalForge Toolbox\Désinstaller LocalForge Toolbox.lnk" "$INSTDIR\Uninstall.exe"
+    CreateShortcut "$SMPROGRAMS\LocalForge Toolbox\Uninstall LocalForge Toolbox.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
-Section "Raccourci sur le Bureau" SecDesktop
+Section "Desktop shortcut" SecDesktop
     CreateShortcut "$DESKTOP\LocalForge Toolbox.lnk" "$INSTDIR\localforge.exe" "" "$INSTDIR\icon.ico"
 SectionEnd
 
@@ -61,7 +61,7 @@ Section "Uninstall"
 
     Delete "$DESKTOP\LocalForge Toolbox.lnk"
     Delete "$SMPROGRAMS\LocalForge Toolbox\LocalForge Toolbox.lnk"
-    Delete "$SMPROGRAMS\LocalForge Toolbox\Désinstaller LocalForge Toolbox.lnk"
+    Delete "$SMPROGRAMS\LocalForge Toolbox\Uninstall LocalForge Toolbox.lnk"
     RMDir "$SMPROGRAMS\LocalForge Toolbox"
 
     DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox"
