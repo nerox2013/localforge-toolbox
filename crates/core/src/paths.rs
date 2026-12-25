@@ -42,7 +42,7 @@ impl AppPaths {
             .context("Unable to determine executable parent directory")?;
 
         let installed_base = directories::BaseDirs::new()
-            .map(|d| d.config_dir().join("LocalForge"))
+            .map(|d| d.config_dir().join("Silo"))
             .unwrap_or_else(|| exe_dir.join("data"));
 
         Self::resolve_from_dirs(exe_dir, &installed_base)
@@ -61,7 +61,7 @@ impl AppPaths {
 
         let exports_dir = data_dir.join("exports");
         let logs_dir = data_dir.join("logs");
-        let db_path = data_dir.join("localforge.db");
+        let db_path = data_dir.join("silo.db");
         let config_path = data_dir.join("config.json");
 
         fs::create_dir_all(&data_dir)
@@ -98,7 +98,7 @@ mod tests {
 
         assert_eq!(paths.mode, AppMode::Portable);
         assert_eq!(paths.data_dir, exe_tmp.path().join("data"));
-        assert_eq!(paths.db_path, exe_tmp.path().join("data").join("localforge.db"));
+        assert_eq!(paths.db_path, exe_tmp.path().join("data").join("silo.db"));
         assert!(paths.exports_dir.exists());
         assert!(paths.logs_dir.exists());
     }
@@ -126,6 +126,6 @@ mod tests {
 
         assert_eq!(paths.mode, AppMode::Installed);
         assert_eq!(paths.data_dir, installed_tmp.path());
-        assert_eq!(paths.db_path, installed_tmp.path().join("localforge.db"));
+        assert_eq!(paths.db_path, installed_tmp.path().join("silo.db"));
     }
 }

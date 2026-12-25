@@ -1,8 +1,8 @@
-; NSIS Installer Script — LocalForge Toolbox (compilable on Linux with makensis or Windows)
+; NSIS Installer Script — Silo (compilable on Linux with makensis or Windows)
 !include "MUI2.nsh"
 
-Name "LocalForge Toolbox 1.0.0"
-OutFile "..\dist\LocalForge-Setup.exe"
+Name "Silo 1.0.0"
+OutFile "..\dist\Silo-Setup.exe"
 Unicode True
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\LocalForge"
@@ -15,7 +15,7 @@ InstallDirRegKey HKCU "Software\LocalForge" "Install_Dir"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\localforge.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\silo.exe"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -23,47 +23,47 @@ InstallDirRegKey HKCU "Software\LocalForge" "Install_Dir"
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "LocalForge Toolbox (required)" SecMain
+Section "Silo (required)" SecMain
     SectionIn RO
     SetOutPath "$INSTDIR"
     ; IMPORTANT: Do NOT include portable.flag here so the installed version uses %APPDATA%\LocalForge
-    File "..\dist\LocalForge-Portable\localforge.exe"
+    File "..\dist\Silo-Portable\silo.exe"
     File "..\README.md"
     File "..\assets\icon.ico"
 
     WriteUninstaller "$INSTDIR\Uninstall.exe"
 
     ; Add/Remove Programs registry entry (HKCU — no admin privileges required)
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "DisplayName" "LocalForge Toolbox"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "DisplayVersion" "1.0.0"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "Publisher" "LocalForge"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "DisplayIcon" "$INSTDIR\localforge.exe"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "NoModify" 1
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox" "NoRepair" 1
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "DisplayName" "Silo"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "DisplayVersion" "1.0.0"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "Publisher" "Silo"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "DisplayIcon" "$INSTDIR\silo.exe"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "NoModify" 1
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo" "NoRepair" 1
 
     ; Start Menu shortcuts
-    CreateDirectory "$SMPROGRAMS\LocalForge Toolbox"
-    CreateShortcut "$SMPROGRAMS\LocalForge Toolbox\LocalForge Toolbox.lnk" "$INSTDIR\localforge.exe" "" "$INSTDIR\icon.ico"
-    CreateShortcut "$SMPROGRAMS\LocalForge Toolbox\Uninstall LocalForge Toolbox.lnk" "$INSTDIR\Uninstall.exe"
+    CreateDirectory "$SMPROGRAMS\Silo"
+    CreateShortcut "$SMPROGRAMS\Silo\Silo.lnk" "$INSTDIR\silo.exe" "" "$INSTDIR\icon.ico"
+    CreateShortcut "$SMPROGRAMS\Silo\Uninstall Silo.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section "Desktop shortcut" SecDesktop
-    CreateShortcut "$DESKTOP\LocalForge Toolbox.lnk" "$INSTDIR\localforge.exe" "" "$INSTDIR\icon.ico"
+    CreateShortcut "$DESKTOP\Silo.lnk" "$INSTDIR\silo.exe" "" "$INSTDIR\icon.ico"
 SectionEnd
 
 Section "Uninstall"
-    Delete "$INSTDIR\localforge.exe"
+    Delete "$INSTDIR\silo.exe"
     Delete "$INSTDIR\README.md"
     Delete "$INSTDIR\icon.ico"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
 
-    Delete "$DESKTOP\LocalForge Toolbox.lnk"
-    Delete "$SMPROGRAMS\LocalForge Toolbox\LocalForge Toolbox.lnk"
-    Delete "$SMPROGRAMS\LocalForge Toolbox\Uninstall LocalForge Toolbox.lnk"
-    RMDir "$SMPROGRAMS\LocalForge Toolbox"
+    Delete "$DESKTOP\Silo.lnk"
+    Delete "$SMPROGRAMS\Silo\Silo.lnk"
+    Delete "$SMPROGRAMS\Silo\Uninstall Silo.lnk"
+    RMDir "$SMPROGRAMS\Silo"
 
-    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\LocalForgeToolbox"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Silo"
     DeleteRegKey HKCU "Software\LocalForge"
 SectionEnd

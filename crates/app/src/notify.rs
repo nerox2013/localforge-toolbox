@@ -7,6 +7,6 @@ pub fn send_notification(enabled: bool, title: &str, body: &str) {
     let _ = notify_rust::Notification::new()
         .summary(title)
         .body(body)
-        .appname("LocalForge Toolbox")
+        .appname("Silo")
         .show();
 }

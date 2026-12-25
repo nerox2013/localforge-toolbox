@@ -201,8 +201,8 @@ mod tests {
             vec!["https://rust-lang.org", "http://example.com"]
         );
 
-        let b64 = encode_base64("LocalForge");
-        assert_eq!(decode_base64(&b64).expect("decode"), "LocalForge");
+        let b64 = encode_base64("Silo");
+        assert_eq!(decode_base64(&b64).expect("decode"), "Silo");
         assert_eq!(generate_password(20, true).len(), 20);
         assert!(generate_passphrase(4).contains('-'));
 

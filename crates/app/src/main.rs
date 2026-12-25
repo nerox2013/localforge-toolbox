@@ -46,7 +46,7 @@ fn main() -> Result<()> {
 
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("LocalForge Toolbox")
+            .with_title("Silo")
             .with_inner_size([1240.0, 800.0])
             .with_min_inner_size([920.0, 620.0])
             .with_icon(std::sync::Arc::new(app_icon)),
@@ -54,7 +54,7 @@ fn main() -> Result<()> {
     };
 
     eframe::run_native(
-        "LocalForge Toolbox",
+        "Silo",
         native_options,
         Box::new(move |cc| {
             theme::apply_theme(&cc.egui_ctx, cfg.theme);

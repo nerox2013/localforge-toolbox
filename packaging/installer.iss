@@ -1,10 +1,10 @@
-; Inno Setup Script — LocalForge Toolbox
+; Inno Setup Script — Silo
 ; Compile with: ISCC.exe packaging\installer.iss
 
-#define MyAppName "LocalForge Toolbox"
+#define MyAppName "Silo"
 #define MyAppVersion "1.0.0"
-#define MyAppPublisher "LocalForge"
-#define MyAppExeName "localforge.exe"
+#define MyAppPublisher "Silo"
+#define MyAppExeName "silo.exe"
 
 [Setup]
 AppId={{8D6B2A1E-9C4F-4E3A-B1B5-7F0C42E1A901}
@@ -17,7 +17,7 @@ AllowNoIcons=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\dist
-OutputBaseFilename=LocalForge-Setup
+OutputBaseFilename=Silo-Setup
 SetupIconFile=..\assets\icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -31,7 +31,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"; Flags: unchecked
 
 [Files]
-; IMPORTANT: Do NOT include portable.flag here so the installed version uses %APPDATA%\LocalForge\
+; IMPORTANT: Do NOT include portable.flag here so the installed version uses %APPDATA%\Silo\
 Source: "..\target\x86_64-pc-windows-msvc\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 

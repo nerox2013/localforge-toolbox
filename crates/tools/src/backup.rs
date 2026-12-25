@@ -226,7 +226,7 @@ pub fn seed_demo_data(db: &mut Database) -> Result<()> {
         "Former colleague — cycling enthusiast",
         &today_str,
         &in_18_days,
-        "Already talked about LocalForge and the mountain hike.",
+        "Already talked about Silo and the mountain hike.",
     )?;
     crm::add_debt(db, cid, "owed_to_me", "Book: The Rust Programming Language")?;
 

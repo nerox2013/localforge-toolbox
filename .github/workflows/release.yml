@@ -27,5 +27,5 @@ jobs:
         with:
           name: localforge-windows-msvc
           path: |
-            dist/LocalForge-Portable-v1.0.0.zip
-            dist/LocalForge-Setup.exe
+            dist/Silo-Portable-v1.0.0.zip
+            dist/Silo-Setup.exe

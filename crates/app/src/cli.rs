@@ -9,9 +9,9 @@ use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "localforge",
+    name = "silo",
     version,
-    about = "LocalForge Toolbox — 100% local everyday tools (GUI + CLI)"
+    about = "Silo — 100% local everyday tools (GUI + CLI)"
 )]
 pub struct Cli {
     #[command(subcommand)]
@@ -247,7 +247,7 @@ pub enum TextCmd {
 pub fn execute_cli(cmd: Commands, paths: &AppPaths, _cfg: &AppConfig, db: &mut Database) -> Result<()> {
     match cmd {
         Commands::Info => {
-            println!("LocalForge Toolbox v{}", env!("CARGO_PKG_VERSION"));
+            println!("Silo v{}", env!("CARGO_PKG_VERSION"));
             println!("Active mode : {}", paths.mode.label());
             println!("SQLite DB   : {}", paths.db_path.display());
             println!("Config      : {}", paths.config_path.display());

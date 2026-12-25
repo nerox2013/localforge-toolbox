@@ -77,7 +77,7 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
         ui.horizontal(|ui| {
             if ui.button("💾 Export SQLite backup (.db)").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
-                    .set_file_name("localforge_backup.db")
+                    .set_file_name("silo_backup.db")
                     .add_filter("SQLite DB", &["db"])
                     .save_file()
                 {
@@ -93,7 +93,7 @@ pub fn show(app: &mut LocalForgeApp, ui: &mut Ui, ctx: &Context) {
 
             if ui.button("📦 Export JSON backup (.json)").clicked() {
                 if let Some(path) = rfd::FileDialog::new()
-                    .set_file_name("localforge_backup.json")
+                    .set_file_name("silo_backup.json")
                     .add_filter("JSON", &["json"])
                     .save_file()
                 {

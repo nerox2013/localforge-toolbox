@@ -1,6 +1,6 @@
-# ⚒ LocalForge Toolbox (v1.0.0)
+# ⚒ Silo (v1.0.0)
 
-**LocalForge Toolbox** is a fast, **100% local**, open-source desktop application written in Rust (embedded SQLite database, zero mandatory cloud, zero subscriptions). It bundles **10 everyday productivity tools** accessible through both a modern **graphical user interface (`eframe`/`egui`)** and a **command-line interface (`clap`)**.
+**Silo** is a fast, **100% local**, open-source desktop application written in Rust (embedded SQLite database, zero mandatory cloud, zero subscriptions). It bundles **10 everyday productivity tools** accessible through both a modern **graphical user interface (`eframe`/`egui`)** and a **command-line interface (`clap`)**.
 
 ---
 
@@ -21,39 +21,39 @@
 
 ## Portable Mode vs Installed Mode
 
-| Mode | Trigger | Data Directory (`localforge.db`, `config.json`, `exports/`, `logs/`) |
+| Mode | Trigger | Data Directory (`silo.db`, `config.json`, `exports/`, `logs/`) |
 | :--- | :--- | :--- |
-| **Portable** | A `portable.flag` (or `.portable`) file exists next to `localforge.exe` | `./data/` next to the executable |
-| **Installed** | No `portable.flag` (default for `LocalForge-Setup.exe`) | `%APPDATA%\LocalForge\` (Windows) / `~/.config/LocalForge/` (Linux) |
+| **Portable** | A `portable.flag` (or `.portable`) file exists next to `silo.exe` | `./data/` next to the executable |
+| **Installed** | No `portable.flag` (default for `Silo-Setup.exe`) | `%APPDATA%\Silo\` (Windows) / `~/.config/Silo/` (Linux) |
 
 ---
 
 ## Usage
 
 ### Graphical Interface (GUI)
-Double-click `localforge.exe` (or run `localforge` with no arguments).
+Double-click `silo.exe` (or run `localforge` with no arguments).
 - Toggle **Dark / Light** theme from the status bar or **Settings**.
 - Load realistic **demo data** in one click from the Dashboard or Settings.
 
 ### Command-Line Interface (CLI)
 ```bash
-localforge --help
-localforge info
-localforge demo --seed
-localforge trials list
-localforge trials expiring --days 7
-localforge recipe list --ingredient garlic
-localforge bank import statement.csv
-localforge bank summary
-localforge vault list --query rust
-localforge prices check
-localforge planner schedule --start-hour 9 --buffer 20
-localforge maintenance upcoming --days 30
-localforge jobs stats
-localforge crm debts
-localforge text password --length 24
-localforge backup --output backup.db
-localforge backup --output backup.json --json
+silo --help
+silo info
+silo demo --seed
+silo trials list
+silo trials expiring --days 7
+silo recipe list --ingredient garlic
+silo bank import statement.csv
+silo bank summary
+silo vault list --query rust
+silo prices check
+silo planner schedule --start-hour 9 --buffer 20
+silo maintenance upcoming --days 30
+silo jobs stats
+silo crm debts
+silo text password --length 24
+silo backup --output backup.db
+silo backup --output backup.json --json
 ```
 
 ---

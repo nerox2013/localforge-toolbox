@@ -11,33 +11,33 @@ cargo test --workspace
 Write-Host "=== 2. Building Release ($Target) ===" -ForegroundColor Cyan
 cargo build --release --target $Target
 
-$BinPath = "target\$Target\release\localforge.exe"
+$BinPath = "target\$Target\release\silo.exe"
 if (-not (Test-Path $BinPath)) {
     throw "Binary not found: $BinPath"
 }
 
 Write-Host "=== 3. Assembling Portable build ===" -ForegroundColor Cyan
-$PortableDir = "dist\LocalForge-Portable"
+$PortableDir = "dist\Silo-Portable"
 New-Item -ItemType Directory -Force -Path $PortableDir | Out-Null
-Copy-Item $BinPath "$PortableDir\localforge.exe" -Force
+Copy-Item $BinPath "$PortableDir\silo.exe" -Force
 New-Item -ItemType File -Force -Path "$PortableDir\portable.flag" | Out-Null
 
 @"
-LOCALFORGE TOOLBOX — PORTABLE EDITION v$Version
+SILO — PORTABLE EDITION v$Version
 ===============================================
 
-1. Double-click localforge.exe to launch the GUI, or run it from a terminal for CLI mode.
-2. Because portable.flag is present in this folder, all data (localforge.db, config.json,
+1. Double-click silo.exe to launch the GUI, or run it from a terminal for CLI mode.
+2. Because portable.flag is present in this folder, all data (silo.db, config.json,
    exports, logs) is stored locally inside .\data\.
 3. Copy this folder anywhere (e.g., USB drive) — nothing is written outside this folder.
 
 CLI examples:
-  .\localforge.exe --help
-  .\localforge.exe info
-  .\localforge.exe demo --seed
+  .\silo.exe --help
+  .\silo.exe info
+  .\silo.exe demo --seed
 "@ | Set-Content -Encoding UTF8 "$PortableDir\README_PORTABLE.txt"
 
-$ZipPath = "dist\LocalForge-Portable-v$Version.zip"
+$ZipPath = "dist\Silo-Portable-v$Version.zip"
 if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
 Compress-Archive -Path "$PortableDir\*" -DestinationPath $ZipPath
 

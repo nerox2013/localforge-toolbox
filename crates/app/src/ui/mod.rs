@@ -263,7 +263,7 @@ impl LocalForgeApp {
                         "{} trial(s) or subscription(s) expiring within 7 days.",
                         urgent.len()
                     );
-                    send_notification(self.cfg.notifications_enabled, "LocalForge — Trial Guard", &msg);
+                    send_notification(self.cfg.notifications_enabled, "Silo — Trial Guard", &msg);
                 }
             }
         }
@@ -284,7 +284,7 @@ impl LocalForgeApp {
                         self.toast(ToastKind::Success, format!("Timer finished: {title}!"));
                         send_notification(
                             self.cfg.notifications_enabled,
-                            "LocalForge — Focus Timer",
+                            "Silo — Focus Timer",
                             &format!("Session completed for \"{title}\"!"),
                         );
                     } else {
@@ -324,7 +324,7 @@ impl LocalForgeApp {
                             self.toast(ToastKind::Success, msg.clone());
                             send_notification(
                                 self.cfg.notifications_enabled,
-                                "LocalForge — Price Drop",
+                                "Silo — Price Drop",
                                 &msg,
                             );
                         } else {
@@ -405,7 +405,7 @@ impl eframe::App for LocalForgeApp {
             .exact_width(220.0)
             .show(ctx, |ui| {
                 ui.add_space(6.0);
-                ui.heading(RichText::new("⚒ LocalForge").strong().color(theme::ACCENT));
+                ui.heading(RichText::new("⚒ Silo").strong().color(theme::ACCENT));
                 ui.label(
                     RichText::new("100% local toolbox • v1.0.0")
                         .small()
